@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Database, FileText, RefreshCw, Search, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Database, ExternalLink, FileText, RefreshCw, Search, ShieldCheck } from "lucide-react";
 import { cesDataset } from "@/lib/data";
 import { VerificationBadge } from "@/components/ui/VerificationBadge";
 import { useWorkspaceStore } from "@/store/workspace";
-import type { OfficialSyncStatus } from "@/lib/ces-sync";
+import { isSafeExternalUrl } from "@/lib/security";
+import type { OfficialSyncReport, OfficialSyncStatus } from "@/lib/ces-sync";
 
 export default function SourceDataManagementPage() {
   const { dataIssueReports, reportDataIssue } = useWorkspaceStore();
   const [docFilter, setDocFilter] = useState("ALL");
   const [pageSearch, setPageSearch] = useState("");
   const [syncStatus, setSyncStatus] = useState<OfficialSyncStatus | null>(null);
+  const [syncReport, setSyncReport] = useState<OfficialSyncReport | null>(null);
+  const [diffLoading, setDiffLoading] = useState(false);
+  const [diffError, setDiffError] = useState<string | null>(null);
   const [issueRef, setIssueRef] = useState("");
   const [issueDesc, setIssueDesc] = useState("");
 
@@ -22,7 +26,31 @@ export default function SourceDataManagementPage() {
       .catch(() => null);
   }, []);
 
+  const runSyncDiff = async () => {
+    setDiffLoading(true);
+    setDiffError(null);
+    try {
+      const res = await fetch("/api/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ liveProbe: Boolean(syncStatus?.enabled) }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setDiffError(data.error ?? "변경점 점검 실패");
+      } else {
+        setSyncReport(data as OfficialSyncReport);
+      }
+    } catch {
+      setDiffError("네트워크 또는 서버 오류가 발생했습니다.");
+    } finally {
+      setDiffLoading(false);
+    }
+  };
+
   const stats = cesDataset.extractionStats;
+  const openConflictsCount = cesDataset.dataConflicts.filter((c) => c.requiresOfficialVerification).length;
+  const resolvedConflictsCount = cesDataset.dataConflicts.length - openConflictsCount;
 
   const filteredPages = useMemo(() => {
     const q = pageSearch.trim().toLowerCase();
@@ -47,7 +75,7 @@ export default function SourceDataManagementPage() {
               원본 출처 · 데이터 신뢰성 · 상충 관리 센터
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              사실(Source Reported / Cross Checked), 자체 분석(AI Analysis), 출처 상충(Conflicting), 미확인(Unverified)을 엄격히 구분합니다.
+              사실(Source Reported / Cross Checked / Official Verified), 자체 분석(AI Analysis), 출처 상충(Conflicting), 미확인(Unverified)을 엄격히 구분합니다.
             </p>
           </div>
           <span className="rounded-md bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-400">
@@ -62,7 +90,7 @@ export default function SourceDataManagementPage() {
               {stats.kotraPagesAnalyzed}p + {stats.kpmgSlidesAnalyzed}s + {stats.deloittePagesAnalyzed ?? 0}p + {stats.pwcPagesAnalyzed ?? 0}p
             </div>
             <div className="text-[10px] text-slate-400">
-              4대 리포트 {cesDataset.sourcePages.length}단위 · 공식 Web {stats.officialWebSourcesVerified ?? 0}건
+              인덱스 {cesDataset.sourcePages.length}단위 · 공식 Web {stats.officialWebSourcesVerified ?? 0}건
             </div>
           </div>
           <div className="rounded-lg bg-[var(--bg-elevated)] p-3">
@@ -91,11 +119,13 @@ export default function SourceDataManagementPage() {
             <div className="text-[10px] text-slate-400">11개 전시 권역 연결</div>
           </div>
           <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
-            <div className="text-amber-500 font-semibold">검출 출처 상충</div>
+            <div className="text-amber-500 font-semibold">출처 상충 / 해소 현황</div>
             <div className="mt-1 font-mono text-lg font-bold text-amber-400">
               {stats.conflictsDetected}건
             </div>
-            <div className="text-[10px] text-slate-400">원본 값 보존·병기</div>
+            <div className="text-[10px] text-slate-400">
+              공식 해소·정리 {resolvedConflictsCount} · 확인 대기 {openConflictsCount}
+            </div>
           </div>
         </div>
       </section>
@@ -128,9 +158,9 @@ export default function SourceDataManagementPage() {
         <div className="surface-card rounded-xl p-4 xl:col-span-4 space-y-3">
           <h3 className="text-sm font-semibold flex items-center gap-1.5">
             <RefreshCw className="h-4 w-4 text-cyan-500" />
-            공식 CES 최신 정보 갱신 모듈 (분리 아키텍처)
+            공식 CES 최신 정보 갱신 모듈 (Phase 2)
           </h3>
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs space-y-2">
+          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="font-semibold">동작 모드</span>
               <span className="rounded bg-blue-500/15 px-2 py-0.5 font-mono text-[10px] text-blue-400">
@@ -140,9 +170,52 @@ export default function SourceDataManagementPage() {
             <p className="text-slate-500 dark:text-slate-300 leading-relaxed">
               {syncStatus?.messageKo ?? "로컬 스냅샷 모드 확인 중..."}
             </p>
-            <div className="border-t border-[var(--border-subtle)] pt-2 font-mono text-[10px] text-slate-400">
-              최종 데이터셋 생성: {cesDataset.generatedAt}
+            <button
+              type="button"
+              data-testid="run-official-sync-diff"
+              onClick={runSyncDiff}
+              disabled={diffLoading}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-cyan-600 px-3 py-2 text-xs font-medium text-white hover:bg-cyan-500 disabled:opacity-60 transition"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${diffLoading ? "animate-spin" : ""}`} />
+              {diffLoading ? "변경점 Diff 점검 중..." : "공식 변경점 Diff 점검"}
+            </button>
+            {diffError && (
+              <div className="rounded bg-rose-500/15 px-2.5 py-1.5 text-[11px] text-rose-400">
+                {diffError}
+              </div>
+            )}
+            <div className="border-t border-[var(--border-subtle)] pt-2 font-mono text-[10px] text-slate-400 space-y-0.5">
+              <div>최종 데이터셋 생성: {cesDataset.generatedAt}</div>
+              <div>공식 스냅샷 기준일: {syncStatus?.verifiedSnapshotAsOf ?? "2026-12-25"}</div>
             </div>
+          </div>
+
+          <div className="rounded-lg bg-[var(--bg-elevated)] p-3 text-xs space-y-1.5">
+            <div className="font-semibold flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              추적 중인 공식 엔드포인트 ({syncStatus?.trackedFeeds?.length ?? 4})
+            </div>
+            <ul className="space-y-1 pt-0.5 text-[11px]">
+              {(syncStatus?.trackedFeeds ?? []).map((feed) => (
+                <li key={feed.url} className="flex items-center justify-between gap-2">
+                  {isSafeExternalUrl(feed.url) ? (
+                    <a
+                      href={feed.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-cyan-500 hover:underline truncate"
+                    >
+                      <ExternalLink className="h-3 w-3 shrink-0" />
+                      <span className="truncate">{feed.label}</span>
+                    </a>
+                  ) : (
+                    <span className="truncate">{feed.label}</span>
+                  )}
+                  <span className="font-mono text-[10px] text-slate-400 shrink-0">{feed.lastCheckedAsOf}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="rounded-lg bg-[var(--bg-elevated)] p-3 text-xs space-y-1.5">
@@ -162,45 +235,134 @@ export default function SourceDataManagementPage() {
         </div>
       </section>
 
+      {/* Interactive Official Change-Diff Report */}
+      {syncReport && (
+        <section
+          className="surface-card rounded-xl border-cyan-500/35 p-4 space-y-3"
+          data-testid="official-sync-diff-panel"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-semibold flex items-center gap-1.5 text-cyan-500">
+                <CheckCircle2 className="h-4 w-4" />
+                공식 ces.tech 변경점 Diff 리포트 (기준일 {syncReport.snapshotAsOf})
+              </h3>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                총 {syncReport.summary.totalChanges}건 변경 감지 · 해소 {syncReport.summary.resolved} · 추가 {syncReport.summary.added} · 보정 {syncReport.summary.updated}
+              </p>
+            </div>
+            <span className="font-mono text-[10px] text-slate-400">
+              점검 시각: {syncReport.checkedAt}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+            {syncReport.diffs.map((d) => (
+              <div
+                key={d.id}
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs space-y-1.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="font-bold">{d.titleKo}</span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                      d.status === "resolved"
+                        ? "bg-cyan-500/20 text-cyan-400"
+                        : d.status === "added"
+                        ? "bg-emerald-500/20 text-emerald-400"
+                        : "bg-blue-500/20 text-blue-400"
+                    }`}
+                  >
+                    {d.status === "resolved" ? "RESOLVED" : d.status === "added" ? "ADDED" : "UPDATED"}
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  <strong>이전:</strong> {d.beforeSummary}
+                </div>
+                <div className="text-[11px] text-slate-600 dark:text-slate-200">
+                  <strong>반영:</strong> {d.afterSummary}
+                </div>
+                <div className="flex items-center justify-between pt-1 text-[10px] font-mono">
+                  <span className="text-slate-400">{d.category} · {d.verifiedAsOf}</span>
+                  {isSafeExternalUrl(d.sourceUrl) && (
+                    <a
+                      href={d.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-cyan-500 hover:underline"
+                    >
+                      원문 확인 <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+          {syncReport.feedProbes.length > 0 && (
+            <div className="border-t border-[var(--border-subtle)] pt-2 text-[11px] font-mono flex flex-wrap gap-3 text-slate-400">
+              {syncReport.feedProbes.map((fp) => (
+                <span key={fp.url} className={fp.reachable ? "text-emerald-400" : "text-amber-400"}>
+                  {new URL(fp.url).pathname}: {fp.reachable ? `OK (${fp.httpStatus})` : "unreachable"}
+                </span>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Cross-Source Conflicts Ledger */}
       <section className="surface-card rounded-xl p-4 space-y-3">
         <h3 className="text-sm font-semibold flex items-center gap-1.5">
           <AlertTriangle className="h-4 w-4 text-amber-500" />
-          출처 간 불일치 및 커버리지 갭 장부 ({cesDataset.dataConflicts.length}건)
+          출처 간 불일치 및 커버리지 갭 장부 ({cesDataset.dataConflicts.length}건 · 공식 해소 {resolvedConflictsCount}건)
         </h3>
         <div className="space-y-3">
-          {cesDataset.dataConflicts.map((cf) => (
-            <div key={cf.id} className="rounded-xl border border-amber-500/30 bg-[var(--bg-elevated)] p-3.5 text-xs space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-bold text-sm">
-                  [{cf.category}] {cf.topicKo}
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${cf.severity === "High" ? "bg-rose-500/20 text-rose-400" : cf.severity === "Medium" ? "bg-amber-500/20 text-amber-400" : "bg-slate-700 text-slate-300"}`}>
-                    {cf.severity}
-                  </span>
-                  <VerificationBadge status={cf.verificationStatus} compact />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                <div className="rounded-lg bg-[var(--bg-surface)] p-2.5 border border-[var(--border-subtle)]">
-                  <div className="font-mono text-[10px] text-blue-400">
-                    출처 A: {cf.sourceAClaim.locator} ({cf.sourceAClaim.asOf})
+          {cesDataset.dataConflicts.map((cf) => {
+            const isResolved = cf.verificationStatus === "Official Verified";
+            return (
+              <div
+                key={cf.id}
+                className={`rounded-xl border p-3.5 text-xs space-y-2 ${
+                  isResolved
+                    ? "border-cyan-500/40 bg-cyan-500/5"
+                    : "border-amber-500/30 bg-[var(--bg-elevated)]"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-bold text-sm">
+                    [{cf.category}] {cf.topicKo}
                   </div>
-                  <p className="mt-1">{cf.sourceAClaim.value}</p>
-                </div>
-                <div className="rounded-lg bg-[var(--bg-surface)] p-2.5 border border-[var(--border-subtle)]">
-                  <div className="font-mono text-[10px] text-cyan-400">
-                    출처 B: {cf.sourceBClaim.locator} ({cf.sourceBClaim.asOf})
+                  <div className="flex items-center gap-1.5">
+                    {isResolved && (
+                      <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-400">
+                        공식 해소 완료
+                      </span>
+                    )}
+                    <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${cf.severity === "High" ? "bg-rose-500/20 text-rose-400" : cf.severity === "Medium" ? "bg-amber-500/20 text-amber-400" : "bg-slate-700 text-slate-300"}`}>
+                      {cf.severity}
+                    </span>
+                    <VerificationBadge status={cf.verificationStatus} compact />
                   </div>
-                  <p className="mt-1">{cf.sourceBClaim.value}</p>
+                </div>
+                <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                  <div className="rounded-lg bg-[var(--bg-surface)] p-2.5 border border-[var(--border-subtle)]">
+                    <div className="font-mono text-[10px] text-blue-400">
+                      출처 A: {cf.sourceAClaim.locator} ({cf.sourceAClaim.asOf})
+                    </div>
+                    <p className="mt-1">{cf.sourceAClaim.value}</p>
+                  </div>
+                  <div className="rounded-lg bg-[var(--bg-surface)] p-2.5 border border-[var(--border-subtle)]">
+                    <div className="font-mono text-[10px] text-cyan-400">
+                      출처 B: {cf.sourceBClaim.locator} ({cf.sourceBClaim.asOf})
+                    </div>
+                    <p className="mt-1">{cf.sourceBClaim.value}</p>
+                  </div>
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-300">
+                  <strong>해결·표시 정책:</strong> {cf.resolutionPolicy}
                 </div>
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-300">
-                <strong>해결·표시 정책:</strong> {cf.resolutionPolicy}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -209,7 +371,7 @@ export default function SourceDataManagementPage() {
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
             <h3 className="text-sm font-semibold">
-              자료별 페이지·슬라이드 인덱스 ({filteredPages.length} / {cesDataset.sourcePages.length})
+              자료별 페이지·슬라이드·공식 웹 인덱스 ({filteredPages.length} / {cesDataset.sourcePages.length})
             </h3>
             <p className="text-[11px] text-slate-400">
               저작권 준수를 위해 원문 전문 대신 구조화된 목차·요약·키워드 및 페이지/슬라이드 번호만 제공합니다.
@@ -235,6 +397,7 @@ export default function SourceDataManagementPage() {
               <option value="src-kpmg-2027">삼정KPMG PPTX (71s)</option>
               <option value="src-deloitte-2027">Deloitte PDF (53p)</option>
               <option value="src-pwc-future-2027">삼일PwC 미래산업 PDF (48p)</option>
+              <option value="src-ces-official-2027">공식 ces.tech 발표 (2026-12-25)</option>
             </select>
           </div>
         </div>

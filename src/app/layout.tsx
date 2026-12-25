@@ -1,11 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
+
+export const viewport: Viewport = {
+  themeColor: "#060913",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
   title: "CES 2027 INSIGHT — Technology Intelligence Platform",
   description:
-    "Next Starts Here. Discover Technology. Explore Innovation. Build the Future. KOTRA, Samjong KPMG, Deloitte, Samil PwC Korea Next 8 & Official CES verified Technology Intelligence Platform.",
+    "Next Starts Here. Discover Technology. Explore Innovation. Build the Future. KOTRA, Samjong KPMG, Deloitte, Samil PwC Korea Next 8 & Official ces.tech (2026-12-25) verified Technology Intelligence Platform.",
   robots: {
     index: false,
     follow: false,

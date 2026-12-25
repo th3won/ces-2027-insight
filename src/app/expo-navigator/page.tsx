@@ -2,10 +2,32 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, Circle, Compass, Info, MapPin, Navigation, Search } from "lucide-react";
+import {
+  Bookmark,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Circle,
+  Clock,
+  Compass,
+  Download,
+  Info,
+  MapPin,
+  Navigation,
+  Search,
+} from "lucide-react";
 import { cesDataset } from "@/lib/data";
 import { ProvenanceBar } from "@/components/ui/VerificationBadge";
 import { useWorkspaceStore } from "@/store/workspace";
+
+const OPERATING_HOURS = [
+  { day: "월 1/4", media: "Media Day 1 · Unveiled (미디어 전용)", cspace: "휴관", conf: "없음", exhibits: "휴관", foundry: "휴관" },
+  { day: "화 1/5", media: "Media Day 2 (미디어 전용)", cspace: "09:00–18:00 (컨퍼런스)", conf: "10:00–17:00", exhibits: "휴관", foundry: "휴관" },
+  { day: "수 1/6", media: "전시장 기자회견", cspace: "09:00–18:00", conf: "09:00–17:00", exhibits: "10:00–18:00", foundry: "10:00–18:00" },
+  { day: "목 1/7", media: "전시장 기자회견", cspace: "09:00–18:00", conf: "09:00–17:00", exhibits: "09:00–18:00", foundry: "09:00–18:00" },
+  { day: "금 1/8", media: "없음", cspace: "09:00–18:00", conf: "09:00–17:00", exhibits: "09:00–18:00", foundry: "09:00–18:00" },
+  { day: "토 1/9", media: "없음", cspace: "휴관", conf: "없음", exhibits: "09:00–16:00", foundry: "휴관" },
+];
 
 const RECOMMENDED_ROUTES = [
   {
@@ -14,9 +36,9 @@ const RECOMMENDED_ROUTES = [
     stops: [
       { venue: "Fontainebleau CES Foundry", detail: "NVIDIA (Isaac·에이전틱 AI·자율주행)" },
       { venue: "LVCC North Hall", detail: "Agility Robotics (10502) · Galbot (12516) · AgiBot (13322) · Siemens" },
-      { venue: "LVCC South Hall 3", detail: "KOREA M.AX 공동관 (40021) · Inspire Robots (40046) · Dexmal (40743)" },
+      { venue: "LVCC South Hall 3", detail: "50,000 ft² 로보틱스 신설관 · KOREA M.AX 공동관 (40021) · Inspire Robots (40046) · Dexmal (40743)" },
     ],
-    source: "삼정KPMG Slide 68 / KOTRA PDF p.71–74",
+    source: "삼정KPMG Slide 68 / KOTRA PDF p.71–74 / CTA 12/1",
   },
   {
     id: "route-ai-home",
@@ -52,11 +74,21 @@ const RECOMMENDED_ROUTES = [
 
 function ExpoNavigatorInner() {
   const searchParams = useSearchParams();
-  const { bookmarks, visitedBoothIds, toggleVisitedBooth, boothMemos, setBoothMemo } = useWorkspaceStore();
+  const {
+    bookmarks,
+    toggleBookmark,
+    isBookmarked,
+    visitedBoothIds,
+    toggleVisitedBooth,
+    boothMemos,
+    setBoothMemo,
+  } = useWorkspaceStore();
 
   const [selectedVenueId, setSelectedVenueId] = useState<string>("ALL");
   const [boothQuery, setBoothQuery] = useState(searchParams.get("booth") ?? "");
   const [onlyMyBookmarks, setOnlyMyBookmarks] = useState(false);
+  const [onlyUnvisited, setOnlyUnvisited] = useState(false);
+  const [showHours, setShowHours] = useState(false);
 
   const bookmarkedCompanyIds = useMemo(
     () => new Set(bookmarks.filter((b) => b.entityType === "company").map((b) => b.entityId)),
@@ -68,15 +100,34 @@ function ExpoNavigatorInner() {
     return cesDataset.booths.filter((b) => {
       if (selectedVenueId !== "ALL" && b.venueId !== selectedVenueId) return false;
       if (onlyMyBookmarks && !bookmarkedCompanyIds.has(b.companyId)) return false;
+      if (onlyUnvisited && visitedBoothIds.includes(b.id)) return false;
       if (q) {
         const hay = `${b.boothNumber} ${b.companyName} ${b.venueName} ${b.watchPointKo} ${b.supportingOrgName ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [selectedVenueId, boothQuery, onlyMyBookmarks, bookmarkedCompanyIds]);
+  }, [selectedVenueId, boothQuery, onlyMyBookmarks, onlyUnvisited, bookmarkedCompanyIds, visitedBoothIds]);
 
   const activeVenue = cesDataset.venues.find((v) => v.id === selectedVenueId) ?? null;
+  const totalBooths = cesDataset.booths.length;
+  const progressPct = totalBooths > 0 ? Math.round((visitedBoothIds.length / totalBooths) * 100) : 0;
+
+  const exportFieldChecklistCsv = () => {
+    const header = "BoothNumber,CompanyName,Venue,Visited,MeetingMemo,Source";
+    const rows = cesDataset.booths.map((b) => {
+      const visited = visitedBoothIds.includes(b.id) ? "YES" : "NO";
+      const memo = (boothMemos[b.id] ?? "").replace(/"/g, '""');
+      return `"${b.boothNumber}","${b.companyName.replace(/"/g, '""')}","${b.venueName}",${visited},"${memo}","${b.sourceLocator}"`;
+    });
+    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ces2027-expo-field-checklist.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-5">
@@ -85,10 +136,54 @@ function ExpoNavigatorInner() {
         <Info className="h-4 w-4 shrink-0 mt-0.5 text-blue-500" />
         <div>
           <strong>개념도 및 방문 순서 가이드 안내:</strong> 정확한 실내 GIS 좌표 및 실시간 도보 소요시간 데이터가 없으므로, 본 화면은
-          실제 실내 경로 탐색(Turn-by-Turn GPS)이 아닌 <strong>권역별 개념도·검증 부스 목록({cesDataset.booths.length}건)·추천 관람 순서</strong>를 제공합니다.
+          실제 실내 경로 탐색(Turn-by-Turn GPS)이 아닌 <strong>권역별 개념도·검증 부스 목록({totalBooths}건)·추천 관람 순서</strong>를 제공합니다.
           (현장 교통 — Deloitte p.30·41: LVCC 무료 Vegas Loop[외부역 유료] · CES 공식 무료 셔틀 1~8번 &amp; Tech Express 9번 · 공항 셔틀 $10 · 배지 수령 Harry Reid T1/T3 및 LVCC W102 · 공식 Innovation Awards Showcase #50243 · Deloitte Skybox W235/W234)
         </div>
       </div>
+
+      {/* Expandable Official Operating Hours Guide (ces.tech 2026-12-25) */}
+      <section className="surface-card rounded-xl overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowHours((prev) => !prev)}
+          data-testid="toggle-operating-hours"
+          className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold hover:bg-blue-500/5 transition"
+        >
+          <span className="flex items-center gap-2">
+            <Clock className="h-4 w-4 text-cyan-500" />
+            CES 2027 공식 구역별 운영 시간표 (Jan 4–9 PST · ces.tech 2026-12-25 기준)
+          </span>
+          {showHours ? <ChevronUp className="h-4 w-4 text-slate-400" /> : <ChevronDown className="h-4 w-4 text-slate-400" />}
+        </button>
+        {showHours && (
+          <div className="border-t border-[var(--border-subtle)] overflow-x-auto p-3">
+            <table className="w-full text-left text-xs min-w-[600px]">
+              <thead className="border-b border-[var(--border-subtle)] text-slate-400">
+                <tr>
+                  <th className="py-2 pr-3">날짜</th>
+                  <th className="py-2 pr-3">Media Events</th>
+                  <th className="py-2 pr-3">Exhibits</th>
+                  <th className="py-2 pr-3">C Space</th>
+                  <th className="py-2 pr-3">Conference</th>
+                  <th className="py-2">CES Foundry</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)] font-mono text-[11px]">
+                {OPERATING_HOURS.map((row) => (
+                  <tr key={row.day}>
+                    <td className="py-2 pr-3 font-sans font-semibold text-cyan-500">{row.day}</td>
+                    <td className="py-2 pr-3 font-sans">{row.media}</td>
+                    <td className="py-2 pr-3">{row.exhibits}</td>
+                    <td className="py-2 pr-3">{row.cspace}</td>
+                    <td className="py-2 pr-3">{row.conf}</td>
+                    <td className="py-2">{row.foundry}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {/* Conceptual Campus Map + Active Venue Details */}
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
@@ -193,8 +288,23 @@ function ExpoNavigatorInner() {
         </div>
       </section>
 
-      {/* Booth Directory + Visit Checklist + Personal Meeting Memos */}
+      {/* Booth Directory + Visit Progress + Field Checklist Export */}
       <section className="surface-card rounded-xl p-4 space-y-3">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="font-medium text-slate-500 dark:text-slate-300">현장 부스 방문 진척도</span>
+            <span className="font-mono font-semibold text-emerald-500">
+              {visitedBoothIds.length} / {totalBooths} ({progressPct}%)
+            </span>
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all duration-300"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -202,7 +312,7 @@ function ExpoNavigatorInner() {
               value={boothQuery}
               onChange={(e) => setBoothQuery(e.target.value)}
               data-testid="booth-search-input"
-              placeholder="부스 번호(예: 21108, 3741, 10502, 40021, 50243, 13719, W235) 또는 기업명 검색..."
+              placeholder="부스 번호(예: 21108, 3741, 10502, 40021, 50243) 또는 기업명 검색..."
               className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2 pl-9 pr-3 text-xs"
             />
           </div>
@@ -214,17 +324,31 @@ function ExpoNavigatorInner() {
                 checked={onlyMyBookmarks}
                 onChange={(e) => setOnlyMyBookmarks(e.target.checked)}
               />
-              <span>관심 기업 관람 일정만 보기</span>
+              <span>관심 기업만</span>
             </label>
-            <span className="font-mono text-emerald-500 font-semibold">
-              방문 완료 {visitedBoothIds.length} / {cesDataset.booths.length}
-            </span>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={onlyUnvisited}
+                onChange={(e) => setOnlyUnvisited(e.target.checked)}
+              />
+              <span>미방문만</span>
+            </label>
+            <button
+              type="button"
+              onClick={exportFieldChecklistCsv}
+              className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] px-2.5 py-1.5 text-[11px] hover:border-emerald-500 hover:text-emerald-500"
+            >
+              <Download className="h-3.5 w-3.5" />
+              체크리스트 CSV
+            </button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {filteredBooths.map((b) => {
             const visited = visitedBoothIds.includes(b.id);
+            const savedCompany = isBookmarked("company", b.companyId);
             const memo = boothMemos[b.id] ?? "";
             return (
               <div
@@ -249,19 +373,34 @@ function ExpoNavigatorInner() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => toggleVisitedBooth(b.id)}
-                    data-testid={`visit-toggle-${b.boothNumber}`}
-                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] shrink-0 ${
-                      visited
-                        ? "border-emerald-500 bg-emerald-500/20 text-emerald-400"
-                        : "border-[var(--border-subtle)] text-slate-400 hover:border-emerald-400"
-                    }`}
-                  >
-                    {visited ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
-                    {visited ? "방문 완료" : "방문 체크"}
-                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleBookmark("company", b.companyId, b.companyName)}
+                      aria-label={`Bookmark ${b.companyName}`}
+                      title="관심 기업 북마크"
+                      className={`rounded-md border p-1 ${
+                        savedCompany
+                          ? "border-amber-400 bg-amber-500/15 text-amber-400"
+                          : "border-[var(--border-subtle)] text-slate-400 hover:border-amber-400"
+                      }`}
+                    >
+                      <Bookmark className={`h-3.5 w-3.5 ${savedCompany ? "fill-amber-400" : ""}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleVisitedBooth(b.id)}
+                      data-testid={`visit-toggle-${b.boothNumber}`}
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] ${
+                        visited
+                          ? "border-emerald-500 bg-emerald-500/20 text-emerald-400"
+                          : "border-[var(--border-subtle)] text-slate-400 hover:border-emerald-400"
+                      }`}
+                    >
+                      {visited ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
+                      {visited ? "방문 완료" : "방문 체크"}
+                    </button>
+                  </div>
                 </div>
 
                 <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{b.watchPointKo}</p>

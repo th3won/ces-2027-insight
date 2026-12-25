@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertCircle, Bookmark, Bot, CheckCircle2, Cpu, Play, Send, ShieldAlert } from "lucide-react";
+import { AlertCircle, Bookmark, Bot, Check, CheckCircle2, Copy, Cpu, Play, Send, ShieldAlert } from "lucide-react";
 import { VerificationBadge } from "@/components/ui/VerificationBadge";
 import { useWorkspaceStore } from "@/store/workspace";
 import type { ResearchReport } from "@/types/schema";
 import type { AgentDefinition, AgentExecutionRecord } from "@/lib/agents/orchestrator";
 
 const SAMPLE_QUESTIONS = [
+  "스텔란티스 기조연설 철회 이후 워너뮤직그룹 공식 일정과 최종 라인업은?",
+  "12/22 공식 발표된 Innovation Policy Summit과 South Hall 3 로보틱스 전용관 규모는?",
   "CES 2027에서 가장 주목할 AI 인프라 기술은?",
   "엔터프라이즈 AI 에이전트 관련 기업을 비교해줘.",
   "피지컬 AI 관련 한국 스타트업을 찾아줘.",
   "AI 데이터센터 아키텍처에 미치는 영향을 분석해줘.",
   "폐쇄망 환경에 적용 가능한 AI 솔루션을 찾아줘.",
-  "CES 2027 기술을 기반으로 신규 SaaS 아이디어를 발굴해줘.",
   "딜로이트 프리뷰 기준 AI 토크노믹스·SOCAMM2·Re.Pulse 핵심을 정리해줘.",
   "삼일PwC Korea Next 8 기준 한국의 AI 인프라·제조 AI·차세대 에너지 경쟁력과 과제는?",
   "CTO 보고용 CES 2027 핵심 브리핑을 작성해줘.",
@@ -32,9 +33,11 @@ export default function AiResearchAssistantPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [llmStatus, setLlmStatus] = useState<LlmStatus | null>(null);
+  const [chunkCount, setChunkCount] = useState<number>(259);
   const [securityNotice, setSecurityNotice] = useState<string | null>(null);
   const [report, setReport] = useState<ResearchReport | null>(null);
   const [savedToast, setSavedToast] = useState(false);
+  const [copiedToast, setCopiedToast] = useState(false);
 
   const [agents, setAgents] = useState<AgentDefinition[]>([]);
   const [agentHistory, setAgentHistory] = useState<AgentExecutionRecord[]>([]);
@@ -43,7 +46,10 @@ export default function AiResearchAssistantPage() {
   useEffect(() => {
     fetch("/api/rag")
       .then((r) => r.json())
-      .then((d) => setLlmStatus(d.llm))
+      .then((d) => {
+        setLlmStatus(d.llm);
+        if (typeof d.chunkCount === "number") setChunkCount(d.chunkCount);
+      })
       .catch(() => null);
 
     fetch("/api/agents")
@@ -61,6 +67,7 @@ export default function AiResearchAssistantPage() {
     setLoading(true);
     setError(null);
     setSavedToast(false);
+    setCopiedToast(false);
     try {
       const res = await fetch("/api/rag", {
         method: "POST",
@@ -79,6 +86,41 @@ export default function AiResearchAssistantPage() {
       setError("네트워크 또는 서버 오류가 발생했습니다.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const copyReportMarkdown = async (rep: ResearchReport) => {
+    const md = [
+      `# ${rep.title}`,
+      `> ${rep.sections.citationsSummary} | 기준일: ${rep.sourceAsOf}`,
+      "",
+      "## 1. 핵심 결론",
+      rep.sections.executiveConclusion,
+      "",
+      `## 2. 관련 원문 근거 (${rep.sections.sourceEvidence.length}건)`,
+      ...rep.sections.sourceEvidence.map(
+        (e) => `- **${e.locator}** (${e.asOf}, 관련도 ${e.score}): ${e.snippet}`
+      ),
+      "",
+      "## 3. 기술적 분석",
+      rep.sections.technicalAnalysis,
+      "",
+      "## 4. 산업 적용 가능성",
+      rep.sections.industryApplicability,
+      "",
+      "## 5. 리스크 및 제한사항",
+      rep.sections.risksAndLimitations,
+      "",
+      "## 6. 권고사항",
+      ...rep.sections.recommendations.map((r) => `- ${r}`),
+    ].join("\n");
+
+    try {
+      await navigator.clipboard.writeText(md);
+      setCopiedToast(true);
+      setTimeout(() => setCopiedToast(false), 2000);
+    } catch {
+      setCopiedToast(false);
     }
   };
 
@@ -118,9 +160,9 @@ export default function AiResearchAssistantPage() {
       >
         <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
         <div>
-          <strong>RAG 실행 상태:</strong>{" "}
+          <strong>RAG 실행 상태 ({chunkCount} 청크):</strong>{" "}
           {llmStatus?.noticeKo ??
-            "로컬 근거 검색 엔진(KOTRA 84p + 삼정KPMG 71s + Deloitte 53p + 삼일PwC 48p + 공식 Web 253 청크) 연결 확인 중..."}
+            `로컬 근거 검색 엔진(KOTRA 84p + 삼정KPMG 71s + Deloitte 53p + 삼일PwC 48p + 공식 ces.tech 12/25 · 총 ${chunkCount} 청크) 연결 확인 중...`}
         </div>
       </div>
 
@@ -200,17 +242,28 @@ export default function AiResearchAssistantPage() {
               </div>
               <p className="text-[11px] font-mono text-slate-400 mt-1">{report.sections.citationsSummary}</p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                saveReport(report);
-                setSavedToast(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500"
-            >
-              {savedToast ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
-              {savedToast ? "작업공간에 저장됨" : "리포트 저장"}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => copyReportMarkdown(report)}
+                data-testid="rag-copy-md-btn"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:border-cyan-500 hover:text-cyan-500"
+              >
+                {copiedToast ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                {copiedToast ? "복사 완료" : "Markdown 복사"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  saveReport(report);
+                  setSavedToast(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500"
+              >
+                {savedToast ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+                {savedToast ? "작업공간에 저장됨" : "리포트 저장"}
+              </button>
+            </div>
           </div>
 
           <div className="space-y-3 text-xs">

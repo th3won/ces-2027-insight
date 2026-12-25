@@ -79,16 +79,21 @@ test("core interactive workflows: Radar, Company Compare, Award Snapshots, Timez
   await expect(page.getByTestId("snap-total-honoree")).toHaveText("353개");
   await expect(page.getByTestId("snap-total-best")).toHaveText("38개");
 
-  // 4. Event Timeline IANA PST/KST toggle + Conflict banner
+  // 4. Event Timeline IANA PST/KST toggle + Resolved conflict banner + search filter
   await page.goto("/timeline", { waitUntil: "networkidle" });
   await expect(page.getByTestId("keynote-conflict-banner")).toBeVisible();
+  await expect(page.getByTestId("keynote-conflict-banner")).toContainText("공식 해소 완료");
   await page.getByTestId("tz-btn-pst").click();
-  await expect(page.getByText("18:30 – 19:30 PST").first()).toBeVisible();
+  await expect(page.getByText("18:30 – 19:45 PST").first()).toBeVisible();
   await page.getByTestId("tz-btn-kst").click();
-  await expect(page.getByText("11:30 – 12:30 KST").first()).toBeVisible();
+  await expect(page.getByText("11:30 – 12:45 KST").first()).toBeVisible();
+  await page.getByTestId("timeline-search-input").fill("Qualcomm");
+  await expect(page.getByText("퀄컴").first()).toBeVisible();
 
-  // 5. Expo Navigator booth search (21108 = LG Electronics) & visit toggle
+  // 5. Expo Navigator booth search (21108 = LG Electronics), operating hours & visit toggle
   await page.goto("/expo-navigator", { waitUntil: "networkidle" });
+  await page.getByTestId("toggle-operating-hours").click();
+  await expect(page.getByText("10:00–18:00").first()).toBeVisible();
   await page.getByTestId("booth-search-input").fill("21108");
   await expect(page.getByText("LG전자").first()).toBeVisible();
   await page.getByTestId("visit-toggle-21108").click();
@@ -110,36 +115,47 @@ test("core interactive workflows: Radar, Company Compare, Award Snapshots, Timez
   await page.getByTestId("rag-submit-btn").click();
   await expect(page.getByTestId("rag-report-result")).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText("1. 핵심 결론")).toBeVisible();
+  await expect(page.getByTestId("rag-copy-md-btn")).toBeVisible();
 
-  // 8. My Intelligence Workspace note creation & reload persistence
+  // 8. My Intelligence Workspace note creation, PoC CSV button & reload persistence
   await page.goto("/workspace", { waitUntil: "networkidle" });
+  await expect(page.getByTestId("export-poc-csv-btn")).toBeVisible();
   await page.getByTestId("workspace-note-title").fill("E2E 검증 메모");
   await page.getByTestId("workspace-note-body").fill("새로고침 이후에도 유지되는지 확인");
   await page.getByTestId("workspace-note-add").click();
   await expect(page.getByText("E2E 검증 메모")).toBeVisible();
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByText("E2E 검증 메모")).toBeVisible();
+
+  // 9. Sources interactive official change-diff inspector
+  await page.goto("/sources", { waitUntil: "networkidle" });
+  await page.getByTestId("run-official-sync-diff").click();
+  await expect(page.getByTestId("official-sync-diff-panel")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId("official-sync-diff-panel")).toContainText("RESOLVED");
 });
 
 test("mobile responsive layout (390x844) renders cleanly and captures mobile screenshots", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/", { waitUntil: "networkidle" });
-  await page.waitForTimeout(300);
-  await page.screenshot({
-    path: path.join(SCREENSHOT_DIR, "mobile-01-dashboard.png"),
-    fullPage: false,
-  });
+  for (const route of ["/", "/companies", "/expo-navigator", "/timeline"]) {
+    await page.goto(route, { waitUntil: "networkidle" });
+    await page.waitForTimeout(250);
+    await expect(page.getByTestId("mobile-bottom-nav")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `Horizontal overflow on mobile ${route}: ${overflow}px`).toBeLessThanOrEqual(4);
 
-  await page.goto("/companies", { waitUntil: "networkidle" });
-  await page.waitForTimeout(250);
-  await page.screenshot({
-    path: path.join(SCREENSHOT_DIR, "mobile-03-companies.png"),
-    fullPage: false,
-  });
-
-  // Verify no horizontal overflow on mobile
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(4);
+    if (route === "/") {
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, "mobile-01-dashboard.png"),
+        fullPage: false,
+      });
+    }
+    if (route === "/companies") {
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, "mobile-03-companies.png"),
+        fullPage: false,
+      });
+    }
+  }
 });

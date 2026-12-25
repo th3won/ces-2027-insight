@@ -125,19 +125,27 @@ export function D3TechRadar({
         .text(domain.split(" & ")[0]);
     });
 
-    // Deterministic blip placement inside sector + ring
+    // Deterministic blip placement inside sector + ring (no sector bleed)
+    const sectorRingTotal = new Map<string, number>();
+    entries.forEach((entry) => {
+      const domainIdx = Math.max(0, DOMAINS.indexOf(entry.tech.radarDomain as (typeof DOMAINS)[number]));
+      const key = `${domainIdx}-${entry.assessment.ring}`;
+      sectorRingTotal.set(key, (sectorRingTotal.get(key) ?? 0) + 1);
+    });
+
     const sectorRingCount = new Map<string, number>();
 
     const blips = entries.map((entry, idx) => {
       const domainIdx = Math.max(0, DOMAINS.indexOf(entry.tech.radarDomain as (typeof DOMAINS)[number]));
       const key = `${domainIdx}-${entry.assessment.ring}`;
       const slot = sectorRingCount.get(key) ?? 0;
+      const total = sectorRingTotal.get(key) ?? 1;
       sectorRingCount.set(key, slot + 1);
 
       const [rMin, rMax] = RING_RADII[entry.assessment.ring];
       const angleStart = domainIdx * sliceAngle - Math.PI / 2 + 0.08;
       const angleSpan = sliceAngle - 0.16;
-      const angle = angleStart + ((slot + 0.5) / Math.max(1, 3)) * angleSpan;
+      const angle = angleStart + ((slot + 0.5) / Math.max(1, total)) * angleSpan;
       const radius = rMin + (((idx * 37) % 100) / 100) * (rMax - rMin);
 
       return {
@@ -156,8 +164,17 @@ export function D3TechRadar({
       .append("g")
       .attr("class", "blip")
       .attr("transform", (d) => `translate(${d.x},${d.y})`)
+      .attr("role", "button")
+      .attr("tabindex", "0")
+      .attr("aria-label", (d) => `${d.entry.tech.nameKo} (${d.entry.assessment.ring} · ${d.entry.tech.radarDomain})`)
       .style("cursor", "pointer")
-      .on("click", (_, d) => onSelect(d.entry));
+      .on("click", (_, d) => onSelect(d.entry))
+      .on("keydown", (event: KeyboardEvent, d) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onSelect(d.entry);
+        }
+      });
 
     blipGroups
       .append("circle")

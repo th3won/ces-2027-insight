@@ -102,8 +102,8 @@ export function getServerLlmStatus(): LlmRuntimeStatus {
     llmEnabled: false,
     model: null,
     noticeKo:
-      "외부 LLM API 키가 미설정되어 AI 생성 답변 기능이 비활성화 상태입니다. 대신 KOTRA·삼정KPMG 로컬 문서 검색 및 구조화 근거 분석이 정상 동작합니다.",
+      "외부 LLM API 키가 미설정되어 AI 생성 답변 기능이 비활성화 상태입니다. 대신 5대 검증 출처(KOTRA·삼정KPMG·Deloitte·삼일PwC·공식 ces.tech 12/25) 로컬 근거 검색 및 구조화 분석이 정상 동작합니다.",
     noticeEn:
-      "External LLM API key is not configured (generative AI synthesis inactive). Local grounded retrieval and structured evidence synthesis are active.",
+      "External LLM API key is not configured (generative AI synthesis inactive). Local grounded retrieval across 5 verified sources (KOTRA, KPMG, Deloitte, Samil PwC & official ces.tech 12/25) is active.",
   };
 }

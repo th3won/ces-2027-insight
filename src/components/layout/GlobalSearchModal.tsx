@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Calendar, Cpu, Lightbulb, MapPin, Search, Trophy, X } from "lucide-react";
+import { AlertTriangle, Building2, Calendar, Cpu, Lightbulb, MapPin, Search, TrendingUp, Trophy, X } from "lucide-react";
 import { cesDataset } from "@/lib/data";
 
 interface SearchHit {
-  type: "company" | "product" | "technology" | "booth" | "event" | "opportunity";
+  type: "company" | "product" | "technology" | "booth" | "event" | "opportunity" | "benchmark" | "conflict";
   id: string;
   title: string;
   subtitle: string;
@@ -22,25 +22,17 @@ export function GlobalSearchModal({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const hits = useMemo<SearchHit[]>(() => {
     const q = query.trim().toLowerCase();
     if (!q) {
       return [
         { type: "company", id: "cmp-nvidia", title: "엔비디아 (NVIDIA)", subtitle: "Vera CPU · DLSS 5 · Fontainebleau", href: "/companies?q=NVIDIA" },
+        { type: "event", id: "evt-kn-wmg-kpmg", title: "WMG 기조연설 (1/6 08:30 공식 확정)", subtitle: "Stellantis 불참 확정 · live.ces.tech", href: "/timeline" },
         { type: "company", id: "cmp-aibiz", title: "에이아이비즈 (AIBIZ)", subtitle: "DutchBoy Semi · AI 최고혁신상 · 50423-18", href: "/companies?q=에이아이비즈" },
         { type: "booth", id: "booth-21108", title: "Booth 21108 — LG전자", subtitle: "LVCC Central Hall · LG CLOiD · OLED T6", href: "/expo-navigator?booth=21108" },
         { type: "technology", id: "tech-agent-security", title: "AI 에이전트 실행 제어 및 서명 전 보안", subtitle: "Technology Radar · Adopt", href: "/radar" },
-        { type: "event", id: "evt-kn-waymo", title: "웨이모 기조연설 (테케드라 마와카나)", subtitle: "2027-01-05 18:30 PST", href: "/timeline" },
       ];
     }
 
@@ -127,8 +119,59 @@ export function GlobalSearchModal({
       if (out.length >= 24) break;
     }
 
+    for (const n8 of cesDataset.koreaNext8Benchmarks ?? []) {
+      if (`${n8.nameKo} ${n8.nameEn} ${n8.tier} ${n8.koreaPositionSummary} korea next 8`.toLowerCase().includes(q)) {
+        out.push({
+          type: "benchmark",
+          id: n8.id,
+          title: `Korea Next 8: ${n8.nameKo}`,
+          subtitle: `${n8.tier} · 삼일PwC 미래산업 2027`,
+          href: `/`,
+        });
+      }
+      if (out.length >= 27) break;
+    }
+
+    for (const cf of cesDataset.dataConflicts) {
+      if (`${cf.topicKo} ${cf.topicEn} ${cf.category} 상충 conflict`.toLowerCase().includes(q)) {
+        out.push({
+          type: "conflict",
+          id: cf.id,
+          title: cf.topicKo,
+          subtitle: `[${cf.verificationStatus}] ${cf.category} · 출처 관리`,
+          href: `/sources`,
+        });
+      }
+      if (out.length >= 30) break;
+    }
+
     return out;
   }, [query]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      } else if (e.key === "ArrowDown" && hits.length > 0) {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev + 1) % hits.length);
+      } else if (e.key === "ArrowUp" && hits.length > 0) {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev - 1 + hits.length) % hits.length);
+      } else if (e.key === "Enter" && hits[activeIndex]) {
+        e.preventDefault();
+        router.push(hits[activeIndex].href);
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose, hits, activeIndex, router]);
 
   if (!open) return null;
 
@@ -146,6 +189,10 @@ export function GlobalSearchModal({
         return <Calendar className="h-4 w-4 text-violet-400" />;
       case "opportunity":
         return <Lightbulb className="h-4 w-4 text-pink-400" />;
+      case "benchmark":
+        return <TrendingUp className="h-4 w-4 text-indigo-400" />;
+      case "conflict":
+        return <AlertTriangle className="h-4 w-4 text-amber-500" />;
     }
   };
 
@@ -159,12 +206,13 @@ export function GlobalSearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="기업, 제품, 부스 번호(예: 21108, 3741), 기술, 일정 검색..."
+            placeholder="기업, 제품, 부스 번호, 기술, 일정, Korea Next 8, 출처 상충 검색..."
             className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
           />
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close search modal"
             className="rounded p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
@@ -177,15 +225,20 @@ export function GlobalSearchModal({
             </p>
           ) : (
             <ul className="space-y-1">
-              {hits.map((h) => (
+              {hits.map((h, idx) => (
                 <li key={`${h.type}-${h.id}`}>
                   <button
                     type="button"
+                    onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => {
                       router.push(h.href);
                       onClose();
                     }}
-                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-slate-100 dark:hover:bg-[#141F36]"
+                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
+                      idx === activeIndex
+                        ? "bg-blue-500/15 dark:bg-[#162442]"
+                        : "hover:bg-slate-100 dark:hover:bg-[#141F36]"
+                    }`}
                   >
                     <span className="shrink-0">{iconFor(h.type)}</span>
                     <div className="min-w-0 flex-1">
@@ -204,6 +257,10 @@ export function GlobalSearchModal({
               ))}
             </ul>
           )}
+        </div>
+        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-1.5 text-[10px] font-mono text-slate-400 dark:border-[#1B2742]">
+          <span>↑↓ 이동 · Enter 선택 · ESC 닫기</span>
+          <span>{hits.length}건</span>
         </div>
       </div>
     </div>

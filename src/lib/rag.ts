@@ -18,6 +18,10 @@ interface RagChunk {
 
 const ragChunks = (ragIndexJson as { chunks: RagChunk[] }).chunks;
 
+export function getRagChunkCount(): number {
+  return ragChunks.length;
+}
+
 const SYNONYM_MAP: Record<string, string[]> = {
   "폐쇄망": ["온디바이스", "엣지", "로컬", "보안", "팹", "비식별", "서버"],
   "rag": ["검색", "에이전트", "하이브리드", "데이터", "문서", "엔터프라이즈"],
@@ -39,6 +43,10 @@ const SYNONYM_MAP: Record<string, string[]> = {
   "제조": ["m.ax", "자율공장", "sdf", "로봇 밀도", "예지보전", "프리비전", "스마트팩토리"],
   "saas": ["플랫폼", "api", "엔터프라이즈", "구독", "flowscore", "zonic", "신사업"],
   "cto": ["아키텍처", "인프라", "데이터센터", "트렌드", "전환", "파운드리", "최고혁신상"],
+  "스텔란티스": ["stellantis", "철회", "취소", "warner", "워너뮤직", "wmg", "keynote", "기조연설"],
+  "워너뮤직": ["wmg", "robert kyncl", "스텔란티스", "stellantis", "기조연설", "keynote"],
+  "정책": ["ips", "innovation policy", "fda", "dot", "ntia", "fair use", "super intelligence", "규제"],
+  "생중계": ["livestream", "live.ces.tech", "라이브스트림", "vod"],
 };
 
 function tokenize(text: string): string[] {
@@ -262,8 +270,8 @@ export async function executeGroundedRag(rawQuery: string): Promise<{
       : `검색된 근거는 CTA 3대 기술 축(Foundation·Transformation·Exploration) 중 현장 AX 전환 및 온디바이스/폐쇄망 엔터프라이즈 적용 시나리오와 직결됩니다. 관련 기업: ${companyNames || "상세 탭 참조"}.`;
 
   const risksAndLimitations = [
-    "• 본 응답의 사실 데이터는 4대 분석 리포트(삼정KPMG 2026-11-09·12-07 / Deloitte 2026-11-10·12-01 / KOTRA 2026-11-15 / 삼일PwC 미래산업 2027 2026-12) 및 공식 ces.tech(2026-12-18) 기준에 한정되며 실제 상용 출시·가격·벤치마크 수치는 별도 검증이 필요합니다.",
-    "• 혁신상 총량(353개 vs 349개 vs 398개) 및 1월 6일 기조연설 편성은 보고서 간 기준일·일정 차이가 존재하므로 공식 CES 발표를 최종 확인해야 합니다.",
+    "• 본 응답의 사실 데이터는 4대 분석 리포트(삼정KPMG 2026-11-09·12-07 / Deloitte 2026-11-10·12-01 / KOTRA 2026-11-15 / 삼일PwC 미래산업 2027 2026-12) 및 공식 ces.tech(2026-12-25) 기준에 한정되며 실제 상용 출시·가격·벤치마크 수치는 별도 검증이 필요합니다.",
+    "• 혁신상 총량(353개 vs 349개 vs 398개)은 기준일 차이가 존재하며, 1월 6일 기조연설은 Stellantis 12/22 불참 확정으로 WMG(08:30 AM PST)로 공식 해소되었습니다.",
     !llmStatus.llmEnabled
       ? "• 현재 외부 LLM API 키가 미설정되어 로컬 근거 검색·구조화 엔진 모드로 동작 중입니다."
       : "• LLM 요약은 검색된 원문 근거 범위로 제한되었습니다.",
@@ -279,6 +287,13 @@ export async function executeGroundedRag(rawQuery: string): Promise<{
       : "My Intelligence Workspace에 핵심 근거와 PoC 후보를 저장하고 Markdown/인쇄 브리핑으로 내보내세요.",
   ];
 
+  const latestAsOf =
+    evidence
+      .map((e) => e.asOf)
+      .filter(Boolean)
+      .sort()
+      .at(-1) ?? "2026-12-25";
+
   return {
     llmStatus,
     securityNotice,
@@ -286,7 +301,7 @@ export async function executeGroundedRag(rawQuery: string): Promise<{
       id: `rep-${Date.now()}`,
       sourceId: "src-kotra-kpmg-merged",
       sourceLocator: evidence.map((e) => e.locator).slice(0, 3).join(" | "),
-      sourceAsOf: "2026-12-07",
+      sourceAsOf: latestAsOf,
       verificationStatus: mode === "llm_enhanced" ? "AI Analysis" : "Cross Checked",
       updatedAt: now,
       title: `CES 2027 리서치 분석: ${sanitized.slice(0, 60)}`,

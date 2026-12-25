@@ -2151,6 +2151,9 @@ def main():
     from enrich_pwc_future2027 import enrich_pwc
     enrich_pwc(dataset, rag_chunks)
 
+    from enrich_official_dec2026 import enrich_official_dec2026
+    enrich_official_dec2026(dataset, rag_chunks)
+
     OUT_DATASET.write_text(json.dumps(dataset, ensure_ascii=False, indent=2), encoding="utf-8")
     OUT_RAG.write_text(json.dumps({"generatedAt": dataset["generatedAt"], "chunks": rag_chunks}, ensure_ascii=False, indent=2), encoding="utf-8")
 

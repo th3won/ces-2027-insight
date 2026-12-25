@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { executeGroundedRag } from "@/lib/rag";
+import { executeGroundedRag, getRagChunkCount } from "@/lib/rag";
 import { getServerLlmStatus } from "@/lib/security";
 
 const RagRequestSchema = z.object({
@@ -23,6 +23,7 @@ function checkRateLimit(key: string): boolean {
 export async function GET() {
   return NextResponse.json({
     status: "ok",
+    chunkCount: getRagChunkCount(),
     llm: getServerLlmStatus(),
   });
 }

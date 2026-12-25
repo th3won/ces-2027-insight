@@ -66,6 +66,11 @@ export default function MyIntelligenceWorkspacePage() {
         const b = cesDataset.booths.find((x) => x.id === bid);
         return `- [방문완료] ${b ? `${b.companyName} (Booth ${b.boothNumber})` : bid}${boothMemos[bid] ? ` — 메모: ${boothMemos[bid]}` : ""}`;
       }),
+      "",
+      "## 6. 보관된 AI 리서치 리포트",
+      ...savedReports.map(
+        (rep) => `### ${rep.title}\n- 결론: ${rep.sections.executiveConclusion}\n- 출처: ${rep.sections.citationsSummary}\n`
+      ),
     ];
     return lines.join("\n");
   };
@@ -74,6 +79,15 @@ export default function MyIntelligenceWorkspacePage() {
     const header = "Type,ID,Label,CreatedAt";
     const rows = bookmarks.map(
       (b) => `${b.entityType},"${b.entityId}","${b.label.replace(/"/g, '""')}",${b.createdAt}`
+    );
+    return [header, ...rows].join("\n");
+  };
+
+  const buildPocCsvExport = () => {
+    const header = "Summary,Description,Status,Labels";
+    const rows = pocCandidates.map(
+      (p) =>
+        `"${p.title.replace(/"/g, '""')}","${(p.ownerNote || "CES 2027 PoC 후보").replace(/"/g, '""')}","${p.stage}","ces2027,poc"`
     );
     return [header, ...rows].join("\n");
   };
@@ -96,7 +110,7 @@ export default function MyIntelligenceWorkspacePage() {
             My Intelligence Workspace (로컬 브라우저 자동 영속화)
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            관심 기업·기술·제품·일정·메모·PoC 후보·관람 계획을 보관하고 Markdown / JSON / CSV / 인쇄 보고서로 내보냅니다.
+            관심 기업·기술·제품·일정·메모·PoC 후보·관람 계획을 보관하고 Markdown / JSON / Jira·Linear CSV / 인쇄 보고서로 내보냅니다.
           </p>
         </div>
         <div className="no-print flex flex-wrap items-center gap-2 text-xs">
@@ -123,6 +137,14 @@ export default function MyIntelligenceWorkspacePage() {
             className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 hover:border-emerald-500"
           >
             <FileSpreadsheet className="h-3.5 w-3.5" /> CSV
+          </button>
+          <button
+            type="button"
+            data-testid="export-poc-csv-btn"
+            onClick={() => triggerDownload("ces2027-poc-jira-linear.csv", buildPocCsvExport(), "text/csv;charset=utf-8")}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 hover:border-amber-500"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5" /> PoC CSV (Jira/Linear)
           </button>
           <label className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 cursor-pointer hover:border-blue-500">
             <Upload className="h-3.5 w-3.5" /> JSON 복원

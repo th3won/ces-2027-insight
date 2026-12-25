@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T12:35:00+09:00",
+  "generatedAt": "2026-12-25T19:50:00+09:00",
   "eventOverview": {
     "name": "CES 2027",
     "anniversary": 60,
@@ -219,19 +219,19 @@
     {
       "id": "src-ces-official-2027",
       "sourceId": "src-ces-official-2027",
-      "sourceLocator": "ces.tech & cta.tech Official Announcements",
-      "sourceAsOf": "2026-12-18",
+      "sourceLocator": "ces.tech / live.ces.tech / cta.tech 공식 발표 12건 (2026-12-25 기준)",
+      "sourceAsOf": "2026-12-25",
       "verificationStatus": "Official Verified",
-      "updatedAt": "2026-12-18T22:45:00+09:00",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "title": "CTA / CES 2027 공식 웹사이트 교차 검증 (ces.tech · cta.tech)",
       "titleEn": "CTA / CES 2027 Official Website Verification (ces.tech · cta.tech)",
       "publisher": "Consumer Technology Association (CTA)",
       "fileType": "web",
-      "pageOrSlideCount": 6,
-      "publishedDate": "2026-12-18",
+      "pageOrSlideCount": 12,
+      "publishedDate": "2026-12-25",
       "reportCode": "CTA-CES2027-WEB",
-      "summary": "Qualcomm CEO Cristiano Amon의 CES Foundry 기조연설(1/6 10:40 AM), CTA State of Industry(Kinsey Fabrizio·Gary Shapiro) + WMG(1/6 8:30 AM) 공식 확인, Lenovo Sphere 게스트(Yann LeCun·Lisa Su), CES Health Hub(60,000+ ft²·115+사·Dexcom/Withings/Philips/RingConn), 혁신상 쇼케이스 부스(#50243) 반영.",
-      "copyrightNotice": "공식 공개 보도자료 및 일정표 기반 사실 교차 검증(기준일 2026-12-18)."
+      "summary": "Stellantis 12/22 불참·기조연설 철회 확정 및 WMG(1/6 08:30–10:00 AM PST) 공식 확정, Qualcomm Cristiano Amon CES Foundry 기조연설(1/6 10:40 AM), Take-Two·WPP·Waymo·Lenovo 공식 시간표, live.ces.tech 생중계 세션, Innovation Policy Summit(12/15·12/22, 美·글로벌 정부 리더 150+명), South Hall 3 50,000 ft² 로보틱스 전용관 신설(12/1) 및 CTA Robotics Working Group(12/2), CES Health Hub(60,000+ ft²), 12/19·12/24 공식 Spotlight 혁신상 수상작 반영.",
+      "copyrightNotice": "공식 공개 보도자료·일정표·기사 및 12/20–24 언론 보도 기반 사실 교차 검증(기준일 2026-12-25)."
     },
     {
       "id": "src-pwc-future-2027",
@@ -6033,6 +6033,153 @@
       ],
       "hasTable": false,
       "charCount": 496
+    },
+    {
+      "id": "web-official-dec25-01",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/attend/keynotes/ (2026-12-25)",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "documentId": "src-ces-official-2027",
+      "unitType": "web",
+      "number": 1,
+      "section": "Official Keynotes & Schedule",
+      "title": "CES 2027 공식 기조연설 최종 라인업 (WMG 1/6 08:30 확정 · Waymo 6:30–7:45 PM)",
+      "summary": "Waymo(1/5 18:30–19:45), CTA+WMG(1/6 08:30–10:00), Qualcomm CES Foundry(1/6 10:40–11:05), WPP(1/6 11:00–11:40), Lenovo Sphere(1/6 17:00–18:30), Take-Two(1/7 10:00–10:40) 확정. Stellantis 불참 확정(12/22) 반영.",
+      "keywords": [
+        "Keynotes",
+        "WMG",
+        "Waymo",
+        "Qualcomm",
+        "Lenovo",
+        "Take-Two",
+        "Stellantis"
+      ],
+      "hasTable": false,
+      "charCount": 920
+    },
+    {
+      "id": "web-official-dec25-02",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/press-releases/ (2026-12-15, 2026-12-22)",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "documentId": "src-ces-official-2027",
+      "unitType": "web",
+      "number": 2,
+      "section": "Innovation Policy Summit (IPS)",
+      "title": "美·글로벌 정부 정책 리더 150+명 참여 — Innovation Policy Summit 라인업",
+      "summary": "네바다 주지사 당선인 Aaron Ford, Darrell Issa 하원의원(AI Fair Use), DOT 차관보 Seval Oz, NTIA 부청장 Tricia Paoletta, FDA CDRH 국장 Michelle Tarver, 백악관/DOL Taylor Stockton, CMS·HHS·국무부 인사 참여.",
+      "keywords": [
+        "Policy",
+        "IPS",
+        "FDA",
+        "DOT",
+        "NTIA",
+        "AI Fair Use",
+        "Super Intelligence"
+      ],
+      "hasTable": false,
+      "charCount": 1150
+    },
+    {
+      "id": "web-official-dec25-03",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/press-releases/ & cta.tech (2026-12-01, 2026-12-02)",
+      "sourceAsOf": "2026-12-02",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "documentId": "src-ces-official-2027",
+      "unitType": "web",
+      "number": 3,
+      "section": "Robotics & South Hall 3 Expansion",
+      "title": "Agility CEO LIT 만찬 기조연설 & South Hall 3 50,000 ft² 로보틱스 전용관 신설",
+      "summary": "Agility Peggy Johnson CEO(CNBC Julia Boorstin 대담, 1/7 LIT Dinner) 발표와 함께 South Hall 3에 50,000 sq.ft. 로보틱스·핵심부품 전용관 신설 및 120,000 sq.ft. 엔터프라이즈 AI 공간 연계, CTA Robotics & Physical AI Working Group 출범.",
+      "keywords": [
+        "Agility",
+        "South Hall 3",
+        "Robotics",
+        "Physical AI",
+        "DEEP Robotics",
+        "Neura Robotics"
+      ],
+      "hasTable": false,
+      "charCount": 980
+    },
+    {
+      "id": "web-official-dec25-04",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "live.ces.tech (2026-12-25)",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "documentId": "src-ces-official-2027",
+      "unitType": "web",
+      "number": 4,
+      "section": "Official Livestream Schedule",
+      "title": "CES 2027 공식 라이브스트림 일정 (live.ces.tech, 1/5–1/8 PST)",
+      "summary": "OpenAI·Spotify·Publicis Sapient 참여 AI 마케팅 세션(1/5 09:00), Qualcomm·Waymo·Meta·Mastercard 마케팅 스코어카드(1/5 11:00), Waymo·WMG·Lenovo 기조연설 등 생중계 및 일별 VOD 제공.",
+      "keywords": [
+        "Livestream",
+        "live.ces.tech",
+        "OpenAI",
+        "Spotify",
+        "Meta",
+        "Mastercard"
+      ],
+      "hasTable": true,
+      "charCount": 860
+    },
+    {
+      "id": "web-official-dec25-05",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/plan-your-visit/dates-and-hours/ (2026-12-25)",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "documentId": "src-ces-official-2027",
+      "unitType": "web",
+      "number": 5,
+      "section": "Venue Operating Hours",
+      "title": "CES 2027 공식 구역별 운영 시간표 (Jan 4–9, 2027 PST)",
+      "summary": "Media Days(1/4–5), Exhibits(1/6 10–18시, 1/7–8 09–18시, 1/9 09–16시), C Space(1/5–8 09–18시), Conference(1/5 10–17시, 1/6–8 09–17시), CES Foundry(1/6 10–18시, 1/7–8 09–18시).",
+      "keywords": [
+        "Hours",
+        "Schedule",
+        "Exhibits",
+        "C Space",
+        "CES Foundry",
+        "Media Days"
+      ],
+      "hasTable": true,
+      "charCount": 640
+    },
+    {
+      "id": "web-official-dec25-06",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ (2026-12-19, 2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "documentId": "src-ces-official-2027",
+      "unitType": "web",
+      "number": 6,
+      "section": "Innovation Awards Spotlight Honorees",
+      "title": "12월 하순 공식 혁신상 Spotlight 수상작 (Audio · Sports & Fitness)",
+      "summary": "Anker Liberty 5 Pro Max(지능형 오디오, 12/19), Aqoir(광학 센서 수분 측정 보틀), Pongbot Aura(AI 테니스·피클볼 코칭 로봇), DAÏVE HUD(수중 풀컬러 다이빙 HUD, 12/24) 소개.",
+      "keywords": [
+        "Honoree",
+        "Sports & Fitness",
+        "Audio",
+        "Aqoir",
+        "Pongbot",
+        "DAIVE HUD",
+        "Anker"
+      ],
+      "hasTable": false,
+      "charCount": 780
     }
   ],
   "speakers": [
@@ -6324,6 +6471,31 @@
       "conflictId": null
     },
     {
+      "id": "evt-live-ai-marketing",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "live.ces.tech (2026-12-25)",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "titleKo": "[공식 생중계] The AI-Powered Marketing Revolution",
+      "titleEn": "The AI-Powered Marketing Revolution (Livestream)",
+      "eventType": "Conference",
+      "industry": "AI 마케팅 · 에이전틱 커머스",
+      "startIsoPst": "2027-01-05T09:00:00-08:00",
+      "endIsoPst": "2027-01-05T09:40:00-08:00",
+      "timeTbd": false,
+      "venueId": "venue-cspace",
+      "venueName": "C Space (ARIA) / live.ces.tech",
+      "room": "Livestream",
+      "descriptionKo": "생성형 AI와 에이전틱 마케팅이 브랜드 탐색의 미래를 어떻게 재편하는지 논의. OpenAI(Dave Dugan)·Spotify(Katie English)·Publicis Sapient(Teresa Barreira) 참여(사회: EMARKETER Nate Elliott).",
+      "descriptionEn": "From generative AI and agentic marketing to brand discovery with OpenAI, Spotify, and Publicis Sapient executives.",
+      "speakerIds": [],
+      "companyIds": [],
+      "importance": 4,
+      "conflictId": null,
+      "livestreamUrl": "https://live.ces.tech/"
+    },
+    {
       "id": "evt-amd-press",
       "sourceId": "src-kotra-kpmg-merged",
       "sourceLocator": "KOTRA PDF p.11 / 삼정KPMG Slide 4, 9",
@@ -6374,6 +6546,33 @@
       ],
       "importance": 5,
       "conflictId": null
+    },
+    {
+      "id": "evt-live-marketing-scorecard",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "live.ces.tech (2026-12-25)",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "titleKo": "[공식 생중계] The New Marketing Scorecard",
+      "titleEn": "The New Marketing Scorecard (Livestream)",
+      "eventType": "Conference",
+      "industry": "책임 있는 AI · 데이터 신뢰",
+      "startIsoPst": "2027-01-05T11:00:00-08:00",
+      "endIsoPst": "2027-01-05T11:40:00-08:00",
+      "timeTbd": false,
+      "venueId": "venue-cspace",
+      "venueName": "C Space (ARIA) / live.ces.tech",
+      "room": "Livestream",
+      "descriptionKo": "측정 가능한 성장과 소비자 신뢰·책임 있는 AI의 결합. Qualcomm CMO Don McGuire, Waymo CMO Suzanne Philion, Meta VP Simon Whitcombe, Mastercard EVP Nili Klenoff 참여.",
+      "descriptionEn": "Connecting measurable growth with consumer trust, responsible AI, and accountability (Qualcomm, Waymo, Meta, Mastercard).",
+      "speakerIds": [],
+      "companyIds": [
+        "cmp-qualcomm"
+      ],
+      "importance": 4,
+      "conflictId": null,
+      "livestreamUrl": "https://live.ces.tech/"
     },
     {
       "id": "evt-kia-press",
@@ -6457,15 +6656,15 @@
       "id": "evt-kn-waymo",
       "sourceId": "src-kotra-kpmg-merged",
       "sourceLocator": "KOTRA PDF p.8, 11 / 삼정KPMG Slide 9–10",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Cross Checked",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "titleKo": "⭐ 웨이모 기조연설 — 테케드라 마와카나 공동 CEO",
       "titleEn": "Waymo Keynote — Tekedra Mawakana (Co-CEO)",
       "eventType": "Keynote",
       "industry": "Mobility",
       "startIsoPst": "2027-01-05T18:30:00-08:00",
-      "endIsoPst": "2027-01-05T19:30:00-08:00",
+      "endIsoPst": "2027-01-05T19:45:00-08:00",
       "timeTbd": false,
       "venueId": "venue-venetian",
       "venueName": "Venetian",
@@ -6479,27 +6678,28 @@
         "cmp-waymo"
       ],
       "importance": 5,
-      "conflictId": null
+      "conflictId": null,
+      "livestreamUrl": "https://live.ces.tech/"
     },
     {
       "id": "evt-kn-stellantis",
       "sourceId": "src-kotra-2027",
       "sourceLocator": "KOTRA PDF p.8, 12",
-      "sourceAsOf": "2026-11-15",
-      "verificationStatus": "Conflicting",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
-      "titleKo": "⭐ [KOTRA] CTA 산업현황 + 스텔란티스 기조연설 — 안토니오 필로사 CEO",
-      "titleEn": "[KOTRA] CTA State of Industry + Stellantis Keynote — Antonio Filosa",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "titleKo": "⛔ [참가 철회·취소] 스텔란티스 기조연설 — 안토니오 필로사 CEO (KOTRA 초기 기록)",
+      "titleEn": "[Cancelled Dec 22] Stellantis Keynote — Antonio Filosa (Historical KOTRA Record)",
       "eventType": "Keynote",
       "industry": "Mobility",
       "startIsoPst": "2027-01-06T08:30:00-08:00",
-      "endIsoPst": "2027-01-06T09:45:00-08:00",
+      "endIsoPst": "2027-01-06T10:00:00-08:00",
       "timeTbd": false,
       "venueId": "venue-venetian",
       "venueName": "Venetian",
       "room": "Level 5, Palazzo Ballroom",
-      "descriptionKo": "[출처 상충 주의] KOTRA 보고서 기재 일정: 14개 브랜드 완성차 그룹의 인간 중심 모빌리티·SDV·AI 전략 발표. 삼정KPMG는 동시간대를 워너뮤직그룹으로 기재.",
-      "descriptionEn": "[Conflict Notice] KOTRA lists Stellantis CEO at 8:30 AM PST; KPMG lists Warner Music Group in this slot.",
+      "descriptionKo": "KOTRA 초기(11/15) 보고서에 기재되었으나, 2026-12-21~22 Stellantis가 비용 절감 및 현금흐름 방어(FaSTLAne 2030)를 이유로 CES 2027 불참 및 기조연설 취소를 공식 발표했습니다. 동일 슬롯은 CTA+WMG 합동 무대로 확정되었습니다.",
+      "descriptionEn": "Originally listed in KOTRA Nov 15 preview, but Stellantis formally withdrew from CES 2027 and cancelled CEO Antonio Filosa's keynote on Dec 21–22, 2026 to preserve cash. The slot is now confirmed for CTA + WMG.",
       "speakerIds": [
         "spk-filosa"
       ],
@@ -6507,21 +6707,22 @@
         "cmp-stellantis"
       ],
       "importance": 5,
-      "conflictId": "conflict-keynote-jan6"
+      "conflictId": "conflict-keynote-jan6",
+      "isCancelled": true
     },
     {
       "id": "evt-kn-wmg-kpmg",
       "sourceId": "src-kpmg-2027",
       "sourceLocator": "삼정KPMG Slide 9–10",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Conflicting",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
-      "titleKo": "⭐ [삼정KPMG] CTA 산업현황 + 워너뮤직그룹 기조연설 — 로버트 킨슬 CEO",
-      "titleEn": "[KPMG] CTA State of Industry + Warner Music Group Keynote — Robert Kyncl",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "titleKo": "⭐ [공식 확정] CTA 산업현황 발표 + 워너뮤직그룹 기조연설 — 로버트 킨슬 CEO",
+      "titleEn": "CTA State of the Industry Address & Warner Music Group Keynote — Robert Kyncl",
       "eventType": "Keynote",
       "industry": "Content & AI",
       "startIsoPst": "2027-01-06T08:30:00-08:00",
-      "endIsoPst": "2027-01-06T09:45:00-08:00",
+      "endIsoPst": "2027-01-06T10:00:00-08:00",
       "timeTbd": false,
       "venueId": "venue-venetian",
       "venueName": "Venetian",
@@ -6535,7 +6736,8 @@
         "cmp-wmg"
       ],
       "importance": 5,
-      "conflictId": "conflict-keynote-jan6"
+      "conflictId": "conflict-keynote-jan6",
+      "livestreamUrl": "https://live.ces.tech/"
     },
     {
       "id": "evt-deloitte-trends",
@@ -6588,6 +6790,30 @@
       "conflictId": null
     },
     {
+      "id": "evt-ips-transport",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/press-releases/ (2026-12-22)",
+      "sourceAsOf": "2026-12-22",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "titleKo": "[IPS 정책] Transportation Leaders Summit — 美 교통부(DOT) Seval Oz 차관보",
+      "titleEn": "Transportation Leaders Summit — U.S. DOT Assistant Secretary Seval Oz",
+      "eventType": "Conference",
+      "industry": "자율주행 · 모빌리티 정책",
+      "startIsoPst": "2027-01-06T09:10:00-08:00",
+      "endIsoPst": "2027-01-06T09:50:00-08:00",
+      "timeTbd": false,
+      "venueId": "venue-lvcc-north",
+      "venueName": "LVCC North Hall",
+      "room": "Innovation Policy Summit",
+      "descriptionKo": "美 교통부(DOT) 연구·기술 차관보 Seval Oz가 자율주행 및 차세대 교통 인프라 정책 방향을 제시하는 공식 Innovation Policy Summit 세션.",
+      "descriptionEn": "U.S. DOT Assistant Secretary for Research & Technology Seval Oz addresses autonomous mobility policy.",
+      "speakerIds": [],
+      "companyIds": [],
+      "importance": 4,
+      "conflictId": null
+    },
+    {
       "id": "evt-kotra-briefing-1",
       "sourceId": "src-kotra-2027",
       "sourceLocator": "KOTRA PDF p.14",
@@ -6615,9 +6841,9 @@
       "id": "evt-kn-qualcomm-foundry",
       "sourceId": "src-ces-official-2027",
       "sourceLocator": "ces.tech Official (2026-12-18)",
-      "sourceAsOf": "2026-12-18",
+      "sourceAsOf": "2026-12-25",
       "verificationStatus": "Official Verified",
-      "updatedAt": "2026-12-18T22:45:00+09:00",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "titleKo": "⭐ [공식] CES Foundry 기조연설 — 퀄컴 크리스티아노 아몬 CEO",
       "titleEn": "[Official] CES Foundry Keynote — Cristiano Amon (Qualcomm CEO)",
       "eventType": "Keynote",
@@ -6627,7 +6853,7 @@
       "timeTbd": false,
       "venueId": "venue-foundry",
       "venueName": "Fontainebleau Las Vegas",
-      "room": "Level 4, Azure Ballroom (Breakthrough Stage)",
+      "room": "Level 4, Azure Ballroom, Breakthrough Stage",
       "descriptionKo": "'What Happens When Everything Becomes Intelligent?' 주제로 퀄컴 CEO 크리스티아노 아몬과 Bloomberg Ed Ludlow의 공식 CES Foundry 기조연설.",
       "descriptionEn": "Qualcomm CEO Cristiano Amon joins Bloomberg's Ed Ludlow on the Breakthrough Stage to explore ubiquitous intelligence.",
       "speakerIds": [
@@ -6643,19 +6869,19 @@
       "id": "evt-kn-wpp",
       "sourceId": "src-kotra-kpmg-merged",
       "sourceLocator": "KOTRA PDF p.8, 12 / 삼정KPMG Slide 9, 11",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Cross Checked",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "titleKo": "⭐ WPP 기조연설 — 신디 로즈 CEO (C Space)",
       "titleEn": "WPP Keynote — Cindy Rose (C Space)",
       "eventType": "Keynote",
       "industry": "Marketing & Agentic AI",
       "startIsoPst": "2027-01-06T11:00:00-08:00",
-      "endIsoPst": "2027-01-06T12:00:00-08:00",
+      "endIsoPst": "2027-01-06T11:40:00-08:00",
       "timeTbd": false,
       "venueId": "venue-cspace",
       "venueName": "ARIA (C Space)",
-      "room": "Mariposa Ballroom",
+      "room": "Level 2, Mariposa 5",
       "descriptionKo": "AI 에이전트가 구매를 돕는 시대, 데이터 독립성·신뢰·브랜드 경쟁력 전략.",
       "descriptionEn": "Data independence, trust, and brand marketing in the agentic AI era.",
       "speakerIds": [
@@ -6694,14 +6920,38 @@
       "conflictId": null
     },
     {
+      "id": "evt-ips-ai-workforce",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/press-releases/ (2026-12-22)",
+      "sourceAsOf": "2026-12-22",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "titleKo": "[IPS 정책] AI in the Workforce: Expanding Opportunity (백악관·美 노동부)",
+      "titleEn": "AI in the Workforce: Expanding Opportunity (White House / DOL)",
+      "eventType": "Conference",
+      "industry": "AI 거버넌스 · 노동 정책",
+      "startIsoPst": "2027-01-06T13:00:00-08:00",
+      "endIsoPst": "2027-01-06T13:40:00-08:00",
+      "timeTbd": false,
+      "venueId": "venue-lvcc-north",
+      "venueName": "LVCC North Hall",
+      "room": "Innovation Policy Summit",
+      "descriptionKo": "백악관 Super Intelligence Force 선임 정책보좌관 겸 美 노동부(DOL) CIO Taylor Stockton이 AI 전환기 인력 재교육과 일자리 확장 정책을 발표.",
+      "descriptionEn": "White House Super Intelligence Force Senior Policy Advisor & DOL CIO Taylor Stockton discusses AI workforce policy.",
+      "speakerIds": [],
+      "companyIds": [],
+      "importance": 4,
+      "conflictId": null
+    },
+    {
       "id": "evt-kn-wmg-kotra",
       "sourceId": "src-kotra-2027",
       "sourceLocator": "KOTRA PDF p.9, 12",
-      "sourceAsOf": "2026-11-15",
-      "verificationStatus": "Conflicting",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
-      "titleKo": "⭐ [KOTRA] 워너뮤직그룹 기조연설 — 로버트 킨슬 CEO",
-      "titleEn": "[KOTRA] Warner Music Group Keynote — Robert Kyncl",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "titleKo": "↪ [일정 변경·통합] 워너뮤직그룹 기조연설 (KOTRA 초기 14:00 → 08:30 AM 통합 확정)",
+      "titleEn": "[Rescheduled] Warner Music Group Keynote (Moved from 2:00 PM to 8:30 AM PST)",
       "eventType": "Keynote",
       "industry": "Content & AI",
       "startIsoPst": "2027-01-06T14:00:00-08:00",
@@ -6719,7 +6969,8 @@
         "cmp-wmg"
       ],
       "importance": 5,
-      "conflictId": "conflict-keynote-jan6"
+      "conflictId": "conflict-keynote-jan6",
+      "isCancelled": true
     },
     {
       "id": "evt-deloitte-powering-ai",
@@ -6745,6 +6996,30 @@
         "cmp-deloitte"
       ],
       "importance": 5,
+      "conflictId": null
+    },
+    {
+      "id": "evt-ips-fda-health",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/press-releases/ (2026-12-22)",
+      "sourceAsOf": "2026-12-22",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "titleKo": "[IPS 정책] AI is Rebuilding Health Care. Is Policy Ready? (美 FDA)",
+      "titleEn": "AI is Rebuilding Health Care. Is Policy Ready? (U.S. FDA CDRH)",
+      "eventType": "Conference",
+      "industry": "디지털 헬스 · 의료기기 규제",
+      "startIsoPst": "2027-01-06T15:20:00-08:00",
+      "endIsoPst": "2027-01-06T16:00:00-08:00",
+      "timeTbd": false,
+      "venueId": "venue-lvcc-north",
+      "venueName": "LVCC North Hall",
+      "room": "Innovation Policy Summit",
+      "descriptionKo": "美 FDA 의료기기·방사선보건센터(CDRH) 국장 Dr. Michelle Tarver가 AI 기반 디지털 헬스케어·의료기기 인허가 규제 준비도를 진단.",
+      "descriptionEn": "FDA CDRH Director Dr. Michelle Tarver examines AI healthcare regulatory readiness.",
+      "speakerIds": [],
+      "companyIds": [],
+      "importance": 4,
       "conflictId": null
     },
     {
@@ -6777,9 +7052,9 @@
       "id": "evt-kn-lenovo",
       "sourceId": "src-kotra-kpmg-merged",
       "sourceLocator": "KOTRA PDF p.9, 12, 24 / 삼정KPMG Slide 9, 11",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Cross Checked",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "titleKo": "⭐ 레노버 테크월드 @ CES 기조연설 — 양위안칭 회장 겸 CEO",
       "titleEn": "Lenovo Tech World @ CES Keynote — Yuanqing Yang",
       "eventType": "Keynote",
@@ -6799,7 +7074,8 @@
         "cmp-lenovo"
       ],
       "importance": 5,
-      "conflictId": null
+      "conflictId": null,
+      "livestreamUrl": "https://live.ces.tech/"
     },
     {
       "id": "evt-aarp-agetech",
@@ -6855,9 +7131,9 @@
       "id": "evt-kn-taketwo",
       "sourceId": "src-kpmg-2027",
       "sourceLocator": "삼정KPMG Slide 9, 12",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Source Reported",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "titleKo": "⭐ 테이크투 인터랙티브 기조연설 — 스트라우스 젤닉 회장 겸 CEO",
       "titleEn": "Take-Two Interactive C Space Keynote — Strauss Zelnick",
       "eventType": "Keynote",
@@ -6867,9 +7143,9 @@
       "timeTbd": false,
       "venueId": "venue-cspace",
       "venueName": "ARIA (C Space)",
-      "room": "Mariposa Ballroom",
-      "descriptionKo": "더 게임 어워드 창립자 제프 케일리와 대담. 몰입형 프랜차이즈·스토리텔링 기술·인터랙티브 엔터테인먼트의 미래.",
-      "descriptionEn": "Fireside chat with Geoff Keighley on interactive entertainment and immersive worlds.",
+      "room": "Level 2, Mariposa 5",
+      "descriptionKo": "스트라우스 젤닉 Take-Two 회장 겸 CEO와 게임 산업 기업가 Geoff Keighley가 대표 프랜차이즈·몰입형 세계관 등 인터랙티브 엔터테인먼트의 차세대 비전을 대담합니다.",
+      "descriptionEn": "Take-Two Chairman & CEO Strauss Zelnick and Geoff Keighley explore the next era of interactive entertainment, iconic franchises, and immersive worlds.",
       "speakerIds": [
         "spk-zelnick"
       ],
@@ -6928,6 +7204,30 @@
       "conflictId": null
     },
     {
+      "id": "evt-ips-american-innovation",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/press-releases/ (2026-12-22)",
+      "sourceAsOf": "2026-12-22",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "titleKo": "[IPS 정책] Government Leaders on the Future of American Innovation",
+      "titleEn": "Government Leaders on the Future of American Innovation",
+      "eventType": "Conference",
+      "industry": "혁신 정책 · 산업 전략",
+      "startIsoPst": "2027-01-07T14:00:00-08:00",
+      "endIsoPst": "2027-01-07T14:40:00-08:00",
+      "timeTbd": false,
+      "venueId": "venue-lvcc-west",
+      "venueName": "LVCC West Hall",
+      "room": "Great Minds Stage",
+      "descriptionKo": "네바다 주지사 당선인 Aaron Ford 등 150+ 연방·주·글로벌 정부 리더가 AI·양자·에너지·사이버보안·무역 정책의 미래를 논의.",
+      "descriptionEn": "Nevada Governor-elect Aaron Ford joins policymakers on the future of American technology innovation.",
+      "speakerIds": [],
+      "companyIds": [],
+      "importance": 4,
+      "conflictId": null
+    },
+    {
       "id": "evt-deloitte-symphony",
       "sourceId": "src-deloitte-2027",
       "sourceLocator": "Deloitte PDF p.23, 50",
@@ -6957,9 +7257,9 @@
       "id": "evt-kn-agility",
       "sourceId": "src-kpmg-2027",
       "sourceLocator": "삼정KPMG Slide 9, 12",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Source Reported",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "titleKo": "⭐ 어질리티 로보틱스 기조연설 — 페기 존슨 CEO (Leaders in Technology Dinner)",
       "titleEn": "Agility Robotics Keynote — Peggy Johnson (LIT Dinner)",
       "eventType": "Keynote",
@@ -6970,8 +7270,8 @@
       "venueId": null,
       "venueName": "Leaders in Technology Dinner (초청 전용 · 장소 미공개)",
       "room": null,
-      "descriptionKo": "초청 전용 디너 기조연설(정확한 시간·장소 미공개). CNBC 줄리아 부어스틴과 휴머노이드의 제조·물류 현장 투입 및 공급망 영향 대담.",
-      "descriptionEn": "Invitation-only dinner keynote (time/venue TBD) with CNBC's Julia Boorstin on Physical AI deployment.",
+      "descriptionKo": "초청 전용 Leaders in Technology(LIT) 만찬 기조연설. CNBC Julia Boorstin 수석 기자와의 대담으로 휴머노이드 로봇 Digit의 제조·물류 현장 상용화와 피지컬 AI 공급망 변화를 다룹니다.",
+      "descriptionEn": "Invitation-only Leaders in Technology Dinner keynote fireside chat with CNBC's Julia Boorstin covering Digit humanoid deployment and physical AI supply chains.",
       "speakerIds": [
         "spk-johnson"
       ],
@@ -7107,6 +7407,30 @@
       "conflictId": null
     },
     {
+      "id": "evt-ips-fair-use",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/press-releases/ (2026-12-22)",
+      "sourceAsOf": "2026-12-22",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "titleKo": "[IPS 정책] Fair Use and the Future of AI Innovation (Darrell Issa 의원)",
+      "titleEn": "Fair Use and the Future of AI Innovation (Rep. Darrell Issa)",
+      "eventType": "Conference",
+      "industry": "AI 저작권 · IP 정책",
+      "startIsoPst": "2027-01-08T13:00:00-08:00",
+      "endIsoPst": "2027-01-08T13:40:00-08:00",
+      "timeTbd": false,
+      "venueId": "venue-lvcc-north",
+      "venueName": "LVCC North Hall",
+      "room": "Innovation Policy Summit",
+      "descriptionKo": "캘리포니아 Darrell Issa 연방 하원의원이 AI 학습 데이터의 공정이용(Fair Use) 법제화와 콘텐츠 IP 보상 체계의 균형을 논의.",
+      "descriptionEn": "Rep. Darrell Issa examines fair use and copyright frameworks shaping AI innovation.",
+      "speakerIds": [],
+      "companyIds": [],
+      "importance": 4,
+      "conflictId": null
+    },
+    {
       "id": "evt-smarter-mfg",
       "sourceId": "src-kotra-2027",
       "sourceLocator": "KOTRA PDF p.13",
@@ -7128,6 +7452,30 @@
       "speakerIds": [],
       "companyIds": [],
       "importance": 4,
+      "conflictId": null
+    },
+    {
+      "id": "evt-ips-superintelligence",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/press-releases/ (2026-12-22)",
+      "sourceAsOf": "2026-12-22",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "titleKo": "[IPS 정책] The Global Race to Lead in Super Intelligence (美 NTIA)",
+      "titleEn": "The Global Race to Lead in Super Intelligence (U.S. NTIA)",
+      "eventType": "Conference",
+      "industry": "초지능 · 글로벌 AI 패권",
+      "startIsoPst": "2027-01-08T16:10:00-08:00",
+      "endIsoPst": "2027-01-08T16:50:00-08:00",
+      "timeTbd": false,
+      "venueId": "venue-lvcc-north",
+      "venueName": "LVCC North Hall",
+      "room": "Innovation Policy Summit",
+      "descriptionKo": "美 상무부 통신정보관리청(NTIA) 부청장 Tricia Paoletta가 초지능(Super Intelligence) 글로벌 주도권 경쟁 및 표준·인프라 전략을 제시.",
+      "descriptionEn": "NTIA Deputy Administrator Tricia Paoletta explores the global race for leadership in super intelligence.",
+      "speakerIds": [],
+      "companyIds": [],
+      "importance": 5,
       "conflictId": null
     },
     {
@@ -7160,9 +7508,9 @@
       "id": "kn-waymo",
       "sourceId": "src-kotra-kpmg-merged",
       "sourceLocator": "KOTRA PDF p.8 / 삼정KPMG Slide 10",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Cross Checked",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "eventId": "evt-kn-waymo",
       "speakerId": "spk-mawakana",
       "companyName": "Waymo",
@@ -7175,21 +7523,21 @@
         "글로벌 확장"
       ],
       "kotraSchedule": "1/5(화) 6:30 PM PST · Venetian Palazzo Ballroom",
-      "kpmgSchedule": "1/5(화) 6:30 PM PST · Venetian Palazzo Ballroom",
+      "kpmgSchedule": "공식 확정: 1/5(화) 6:30–7:45 PM PST · Venetian Level 5 Palazzo Ballroom (live.ces.tech 생중계)",
       "conflictId": null
     },
     {
       "id": "kn-stellantis",
       "sourceId": "src-kotra-2027",
       "sourceLocator": "KOTRA PDF p.8, 12",
-      "sourceAsOf": "2026-11-15",
-      "verificationStatus": "Conflicting",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "eventId": "evt-kn-stellantis",
       "speakerId": "spk-filosa",
       "companyName": "Stellantis",
-      "themeKo": "인간 중심 모빌리티 및 SDV 전략",
-      "themeEn": "Human-Centric Mobility & SDV Strategy",
+      "themeKo": "[참가 철회 · 2026-12-22 공식 취소] 당초 인간 중심 모빌리티 및 SDV 전략 예정이었으나 현금흐름 방어·비용절감(FaSTLAne 2030)으로 CES 2027 불참 확정",
+      "themeEn": "[Withdrawn Dec 22, 2026] Cancelled CES 2027 attendance & keynote amid cash-preservation cost cuts",
       "keyTopics": [
         "SDV",
         "개인화",
@@ -7197,16 +7545,16 @@
         "신차 공개"
       ],
       "kotraSchedule": "1/6(수) 8:30 AM PST · Venetian Palazzo Ballroom",
-      "kpmgSchedule": null,
+      "kpmgSchedule": "공식 취소 확정 (2026-12-22): Stellantis CES 2027 불참 · WMG가 1/6 8:30 AM 슬롯 단독 진행",
       "conflictId": "conflict-keynote-jan6"
     },
     {
       "id": "kn-wpp",
       "sourceId": "src-kotra-kpmg-merged",
       "sourceLocator": "KOTRA PDF p.8, 12 / 삼정KPMG Slide 11",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Cross Checked",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "eventId": "evt-kn-wpp",
       "speakerId": "spk-rose",
       "companyName": "WPP",
@@ -7219,16 +7567,16 @@
         "AI 마케팅"
       ],
       "kotraSchedule": "1/6(수) 11:00 AM PST · ARIA Mariposa Ballroom",
-      "kpmgSchedule": "1/6(수) 11:00 AM PST · ARIA Mariposa Ballroom",
+      "kpmgSchedule": "공식 확정: 1/6(수) 11:00–11:40 AM PST · ARIA Level 2 Mariposa 5",
       "conflictId": null
     },
     {
       "id": "kn-wmg",
       "sourceId": "src-kotra-kpmg-merged",
       "sourceLocator": "KOTRA PDF p.9, 12 vs 삼정KPMG Slide 9–10",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Conflicting",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "eventId": "evt-kn-wmg-kpmg",
       "speakerId": "spk-kyncl",
       "companyName": "Warner Music Group",
@@ -7241,16 +7589,16 @@
         "팬 수익화"
       ],
       "kotraSchedule": "1/6(수) 2:00 PM PST · Venetian Palazzo Ballroom",
-      "kpmgSchedule": "1/6(수) 8:30 AM PST · Venetian Palazzo Ballroom",
+      "kpmgSchedule": "공식 확정: 1/6(수) 8:30–10:00 AM PST · Venetian Level 5 Palazzo Ballroom (CTA 산업현황 합동 · live.ces.tech)",
       "conflictId": "conflict-keynote-jan6"
     },
     {
       "id": "kn-lenovo",
       "sourceId": "src-kotra-kpmg-merged",
       "sourceLocator": "KOTRA PDF p.9, 12 / 삼정KPMG Slide 11",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Cross Checked",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "eventId": "evt-kn-lenovo",
       "speakerId": "spk-yang",
       "companyName": "Lenovo",
@@ -7263,16 +7611,16 @@
         "스피어 몰입형 쇼"
       ],
       "kotraSchedule": "1/6(수) 5:00 PM PST · Sphere",
-      "kpmgSchedule": "1/6(수) 5:00 PM PST · Sphere",
+      "kpmgSchedule": "공식 확정: 1/6(수) 5:00–6:30 PM PST · Sphere (별도 티켓 필수 · live.ces.tech)",
       "conflictId": null
     },
     {
       "id": "kn-taketwo",
       "sourceId": "src-kpmg-2027",
       "sourceLocator": "삼정KPMG Slide 9, 12",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Source Reported",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "eventId": "evt-kn-taketwo",
       "speakerId": "spk-zelnick",
       "companyName": "Take-Two Interactive",
@@ -7285,16 +7633,16 @@
         "스토리텔링 기술"
       ],
       "kotraSchedule": null,
-      "kpmgSchedule": "1/7(목) 10:00 AM PST · ARIA Mariposa Ballroom",
+      "kpmgSchedule": "공식 확정: 1/7(목) 10:00–10:40 AM PST · ARIA Level 2 Mariposa 5 (Geoff Keighley 대담)",
       "conflictId": null
     },
     {
       "id": "kn-agility",
       "sourceId": "src-kpmg-2027",
       "sourceLocator": "삼정KPMG Slide 9, 12",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Source Reported",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "eventId": "evt-kn-agility",
       "speakerId": "spk-johnson",
       "companyName": "Agility Robotics",
@@ -7307,16 +7655,16 @@
         "시제품→현장 배치"
       ],
       "kotraSchedule": null,
-      "kpmgSchedule": "1/7(목) 시간·장소 미공개 · Leaders in Technology Dinner",
+      "kpmgSchedule": "공식 확정: 1/7(목) Leaders in Technology Dinner (초청 전용 · CNBC Julia Boorstin 대담)",
       "conflictId": null
     },
     {
       "id": "kn-qualcomm-foundry",
       "sourceId": "src-ces-official-2027",
       "sourceLocator": "ces.tech Official Schedule (2026-12-18)",
-      "sourceAsOf": "2026-12-18",
+      "sourceAsOf": "2026-12-25",
       "verificationStatus": "Official Verified",
-      "updatedAt": "2026-12-18T22:45:00+09:00",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "eventId": "evt-kn-qualcomm-foundry",
       "speakerId": "spk-amon",
       "companyName": "Qualcomm",
@@ -7329,7 +7677,7 @@
         "Bloomberg Ed Ludlow 대담"
       ],
       "kotraSchedule": null,
-      "kpmgSchedule": "공식 ces.tech 확인: 1/6(수) 10:40–11:05 AM PST · Fontainebleau Azure Ballroom",
+      "kpmgSchedule": "공식 확정: 1/6(수) 10:40–11:05 AM PST · Fontainebleau Level 4 Azure Ballroom (Bloomberg Ed Ludlow 대담)",
       "conflictId": null
     }
   ],
@@ -9469,7 +9817,7 @@
       "sourceLocator": "KOTRA PDF p.11, 27, 31, 70 / 삼정KPMG Slide 4, 17, 26 / Deloitte PDF p.22",
       "sourceAsOf": "2026-12-07",
       "verificationStatus": "Cross Checked",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "nameKo": "LG전자",
       "nameEn": "LG Electronics",
       "aliases": [
@@ -9486,7 +9834,7 @@
       "isKoreaPavilion": false,
       "supportingOrgId": null,
       "supportingOrgName": null,
-      "overviewKo": "‘Life's Good. Where Physical AI Moves Life Forward’ 주제로 이족보행 로봇 LG CLOiD 최초 공개 및 아트테크 부문 최고혁신상(OLED T6) 수상. 1/5 Mandalay Bay 월드 프리미어 류재철 CEO 발표.",
+      "overviewKo": "‘Life's Good. Where Physical AI Moves Life Forward’ 주제로 이족보행 로봇 LG CLOiD 최초 공개 및 아트테크 부문 최고혁신상(OLED T6) 수상. 1/5 Mandalay Bay 월드 프리미어 류재철 CEO 발표. [12/20 보도] 이족보행 CLOiD는 美 테네시 세탁기 공장에서 산업용 PoC를 진행 중이며 2030년 자율공장 전환을 추진(LG이노텍도 로봇핸드·비전센싱 등 피지컬 AI 약 40종 전시).",
       "overviewEn": "Showcases Physical AI living solutions including bipedal robot LG CLOiD and Art Tech Best of Innovation winner LG SIGNATURE OLED T6.",
       "participationPurposeKo": "Media Day 월드 프리미어(1/5) 및 LVCC Central Hall(21108) 대규모 AI 홈·피지컬 AI 전시.",
       "coreTechnologies": [
@@ -9532,7 +9880,7 @@
       "sourceLocator": "KOTRA PDF p.27, 31 / 삼정KPMG Slide 4, 27",
       "sourceAsOf": "2026-12-07",
       "verificationStatus": "Cross Checked",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "nameKo": "현대모비스",
       "nameEn": "Hyundai Mobis",
       "aliases": [
@@ -9549,7 +9897,7 @@
       "isKoreaPavilion": false,
       "supportingOrgId": null,
       "supportingOrgName": null,
-      "overviewKo": "공간 적응형 차량 디스플레이 'M-Moving Display' 최고혁신상 포함 CES 2027 혁신상 3개 수상 및 로보틱스 핵심 부품 공개.",
+      "overviewKo": "공간 적응형 차량 디스플레이 'M-Moving Display' 최고혁신상 포함 CES 2027 혁신상 3개 수상 및 로보틱스 핵심 부품 공개. [12/20 보도] 로봇 관절용 액추에이터 및 물체 파지용 핸드 그리퍼 프로토타입 공개 예정.",
       "overviewEn": "Wins 3 CES 2027 Innovation Awards including Best of Innovation for M-Moving Display; unveils core robotics components.",
       "participationPurposeKo": "LVCC West Hall 프라이빗 미팅룸에서 글로벌 완성차 대상 모빌리티·로보틱스 부품 영업.",
       "coreTechnologies": [
@@ -11130,8 +11478,8 @@
       "sourceId": "src-kpmg-2027",
       "sourceLocator": "삼정KPMG Slide 24, 57",
       "sourceAsOf": "2026-11-09",
-      "verificationStatus": "Source Reported",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "nameKo": "Anker Innovations",
       "nameEn": "Anker Innovations",
       "aliases": [
@@ -11147,7 +11495,7 @@
       "isKoreaPavilion": false,
       "supportingOrgId": null,
       "supportingOrgName": null,
-      "overviewKo": "커스텀 Thus AI 칩 탑재 및 90dB+ 소음 환경 음성 추출·충전케이스 AI Note-Taker 기능을 갖춘 이어폰으로 헤드폰·개인오디오 최고혁신상 수상.",
+      "overviewKo": "커스텀 Thus AI 칩 탑재 및 90dB+ 소음 환경 음성 추출·충전케이스 AI Note-Taker 기능을 갖춘 이어폰으로 헤드폰·개인오디오 최고혁신상 수상. [12/19 공식 ces.tech Spotlight] 지능형 오디오 혁신상 기사에서 Liberty 5 Pro Max·Sleep Earbuds 4 Pro 재조명.",
       "overviewEn": "Chinese consumer tech leader winning Headphones Best of Innovation for 'Anker soundcore Liberty 5 Pro Max' with AI Note-Taker case.",
       "participationPurposeKo": "온디바이스 AI 오디오 및 생산성 웨어러블 글로벌 라인업 확장.",
       "coreTechnologies": [
@@ -11165,7 +11513,7 @@
       "pavilionTrack": null,
       "venueIds": [],
       "boothNumbers": [],
-      "website": null,
+      "website": "https://www.ces.tech/articles/a-new-era-of-intelligent-audio-2027-ces-innovation-award-honorees/",
       "similarCompanyIds": [
         "cmp-teufel",
         "cmp-cityfive"
@@ -17081,6 +17429,220 @@
       ],
       "reportedAwardTotal": null,
       "reportedBestTotal": null
+    },
+    {
+      "id": "cmp-denver-life-sciences",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ (2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "nameKo": "덴버 라이프 사이언스",
+      "nameEn": "Denver Life Sciences",
+      "aliases": [
+        "Denver Life Sciences",
+        "Aqoir"
+      ],
+      "country": "미국",
+      "countryCode": "US",
+      "industry": "디지털 헬스 · 스포츠 테크",
+      "companySize": "Startup",
+      "isStartup": true,
+      "isAwardWinner": true,
+      "isBestOfInnovation": false,
+      "isKoreaPavilion": false,
+      "supportingOrgId": null,
+      "supportingOrgName": null,
+      "overviewKo": "손가락 터치 광학 센서와 머신러닝으로 생리학적 수분 상태를 직접 측정하는 스마트 보틀 'Aqoir'로 CES 2027 스포츠·피트니스 혁신상(Honoree) 수상.",
+      "overviewEn": "Developer of Aqoir, a smart water bottle measuring physiological hydration via finger-touch optical sensors and ML (Sports & Fitness Honoree).",
+      "participationPurposeKo": "CES 2027 공식 Spotlight 혁신상(Sports & Fitness) 전시.",
+      "coreTechnologies": [
+        "광학 생체센서",
+        "머신러닝 수분 분석",
+        "웨어러블 헬스"
+      ],
+      "ctaPillars": [
+        "Transformation"
+      ],
+      "kpmgKeywords": [
+        "헬스케어"
+      ],
+      "enterpriseAngles": [
+        "Vertical AI"
+      ],
+      "pavilionTrack": null,
+      "venueIds": [
+        "venue-venetian"
+      ],
+      "boothNumbers": [],
+      "website": "https://www.ces.tech/articles/2027-ces-innovation-award-honorees-in-sports-and-fitness/",
+      "similarCompanyIds": [],
+      "collaborationAngles": [
+        "스포츠·웰니스 생체데이터 SaaS 연동"
+      ],
+      "reportedAwardTotal": 1,
+      "reportedBestTotal": 0
+    },
+    {
+      "id": "cmp-pongbot",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ (2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "nameKo": "퐁봇",
+      "nameEn": "Pongbot",
+      "aliases": [
+        "Pongbot",
+        "Pongbot Aura"
+      ],
+      "country": "글로벌",
+      "countryCode": "GL",
+      "industry": "스포츠 로보틱스 · 피지컬 AI",
+      "companySize": "SME",
+      "isStartup": false,
+      "isAwardWinner": true,
+      "isBestOfInnovation": false,
+      "isKoreaPavilion": false,
+      "supportingOrgId": null,
+      "supportingOrgName": null,
+      "overviewKo": "테니스·피클볼·파델 플레이어용 초경량 AI 코칭 로봇 'Pongbot Aura'로 CES 2027 스포츠·피트니스 혁신상(Honoree) 수상.",
+      "overviewEn": "Sports robotics maker of Pongbot Aura, an ultra-lightweight AI coaching robot for tennis, pickleball, and padel.",
+      "participationPurposeKo": "CES 2027 공식 Spotlight 혁신상(Sports & Fitness) 전시.",
+      "coreTechnologies": [
+        "실시간 자세 분석 AI",
+        "음성 가이드 코칭",
+        "스포츠 로보틱스"
+      ],
+      "ctaPillars": [
+        "Transformation"
+      ],
+      "kpmgKeywords": [
+        "피지컬 AI"
+      ],
+      "enterpriseAngles": [
+        "Physical AI"
+      ],
+      "pavilionTrack": null,
+      "venueIds": [
+        "venue-lvcc-south"
+      ],
+      "boothNumbers": [],
+      "website": "https://www.ces.tech/articles/2027-ces-innovation-award-honorees-in-sports-and-fitness/",
+      "similarCompanyIds": [],
+      "collaborationAngles": [
+        "스포츠 아카데미·리조트 B2B 코칭 자동화"
+      ],
+      "reportedAwardTotal": 1,
+      "reportedBestTotal": 0
+    },
+    {
+      "id": "cmp-daive",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ (2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "nameKo": "다이브 테크놀로지",
+      "nameEn": "Daive Technology PTE. LTD.",
+      "aliases": [
+        "DAIVE",
+        "DAÏVE HUD",
+        "Daive Technology"
+      ],
+      "country": "싱가포르",
+      "countryCode": "SG",
+      "industry": "XR · 수중 웨어러블",
+      "companySize": "Startup",
+      "isStartup": true,
+      "isAwardWinner": true,
+      "isBestOfInnovation": false,
+      "isKoreaPavilion": false,
+      "supportingOrgId": null,
+      "supportingOrgName": null,
+      "overviewKo": "기존 다이빙 마스크에 탈착해 수심·시간·탱크 압력·안전 경고를 시야에 직접 투사하는 수중 풀컬러 클립온 HUD 'DAÏVE HUD' 개발사.",
+      "overviewEn": "Maker of DAÏVE HUD, a clip-on full-color underwater heads-up display for compatible dive masks.",
+      "participationPurposeKo": "CES 2027 공식 Spotlight 혁신상(Sports & Fitness) 전시.",
+      "coreTechnologies": [
+        "수중 광학 HUD",
+        "실시간 다이빙 안전 텔레메트리",
+        "웨어러블 디스플레이"
+      ],
+      "ctaPillars": [
+        "Exploration"
+      ],
+      "kpmgKeywords": [
+        "디지털 헬스"
+      ],
+      "enterpriseAngles": [
+        "Physical AI"
+      ],
+      "pavilionTrack": null,
+      "venueIds": [
+        "venue-venetian"
+      ],
+      "boothNumbers": [],
+      "website": "https://www.ces.tech/articles/2027-ces-innovation-award-honorees-in-sports-and-fitness/",
+      "similarCompanyIds": [],
+      "collaborationAngles": [
+        "해양·산업 잠수 안전 모니터링 장비 연계"
+      ],
+      "reportedAwardTotal": 1,
+      "reportedBestTotal": 0
+    },
+    {
+      "id": "cmp-thousandshores",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ & topics/sports/ (2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "nameKo": "사우전드쇼어스 (FitTransformer)",
+      "nameEn": "Thousandshores Inc.",
+      "aliases": [
+        "Thousandshores",
+        "FitTransformer",
+        "FitTransformer Pivot"
+      ],
+      "country": "글로벌",
+      "countryCode": "GL",
+      "industry": "스마트 피트니스 · 모듈러 하드웨어",
+      "companySize": "Mid-Market",
+      "isStartup": false,
+      "isAwardWinner": true,
+      "isBestOfInnovation": false,
+      "isKoreaPavilion": false,
+      "supportingOrgId": null,
+      "supportingOrgName": null,
+      "overviewKo": "탈부착형 CoreModule™ 스마트 모터 하나로 업라이트 바이크·리컴번트 바이크·일립티컬 3종으로 전환하는 모듈러 홈 피트니스 'FitTransformer Pivot' 개발사(Sportneer·Tribit·Ohuhu 브랜드 그룹).",
+      "overviewEn": "Maker of FitTransformer Pivot Modular Home Gym Machine powered by a detachable CoreModule™ smart motor (2027 Sports & Fitness Honoree).",
+      "participationPurposeKo": "CES 2027 공식 Spotlight 혁신상(Sports & Fitness) 전시.",
+      "coreTechnologies": [
+        "모듈러 CoreModule™ 스마트 모터",
+        "3-in-1 어댑티브 카디오",
+        "커넥티드 홈 피트니스"
+      ],
+      "ctaPillars": [
+        "Transformation"
+      ],
+      "kpmgKeywords": [
+        "헬스케어"
+      ],
+      "enterpriseAngles": [
+        "Physical AI"
+      ],
+      "pavilionTrack": null,
+      "venueIds": [
+        "venue-venetian"
+      ],
+      "boothNumbers": [],
+      "website": "https://www.ces.tech/ces-innovation-awards/2027/fittransformer-pivot-modular-home-gym-machine/",
+      "similarCompanyIds": [],
+      "collaborationAngles": [
+        "B2B 호텔·피트니스 센터 공간절약형 모듈러 장비 공급"
+      ],
+      "reportedAwardTotal": 1,
+      "reportedBestTotal": 0
     }
   ],
   "products": [
@@ -19756,6 +20318,142 @@
       "enterpriseAngles": [],
       "preReleaseNote": "CES 2027 사전 발표(Deloitte·KOTRA) 기준 정보입니다.",
       "enterpriseProfile": null
+    },
+    {
+      "id": "prod-aqoir",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ (2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "name": "Aqoir",
+      "nameKo": "Aqoir 스마트 수분 측정 보틀",
+      "companyId": "cmp-denver-life-sciences",
+      "companyName": "덴버 라이프 사이언스",
+      "categoryKo": "스포츠 및 피트니스",
+      "categoryEn": "Sports & Fitness",
+      "summaryKo": "섭취량 추정 대신 손가락 터치 광학 센서와 ML로 실제 생리학적 수분 상태를 정밀 측정하는 지능형 워터보틀(공식 12/24 Spotlight Honoree).",
+      "summaryEn": "Intelligent water bottle measuring real physiological hydration levels through optical sensors and ML via finger touch.",
+      "keyFeatures": [
+        "손가락 터치 광학 센서",
+        "머신러닝 생리신호 분석",
+        "실시간 수분 상태 평가"
+      ],
+      "awardTier": "Honoree",
+      "awardCategories": [
+        "Sports & Fitness"
+      ],
+      "ctaPillar": "Transformation",
+      "kpmgKeywords": [
+        "헬스케어"
+      ],
+      "enterpriseAngles": [
+        "Vertical AI"
+      ],
+      "preReleaseNote": "ces.tech 공식 2026-12-24 Innovation Awards Spotlight 기사 기준.",
+      "enterpriseProfile": null
+    },
+    {
+      "id": "prod-pongbot-aura",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ (2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "name": "Pongbot Aura",
+      "nameKo": "Pongbot Aura AI 코칭 로봇",
+      "companyId": "cmp-pongbot",
+      "companyName": "퐁봇",
+      "categoryKo": "스포츠 및 피트니스",
+      "categoryEn": "Sports & Fitness",
+      "summaryKo": "실시간 기술 분석과 맞춤형 훈련 프로그램, 음성 가이드 코칭·모의 매치 시나리오를 제공하는 초경량 AI 라켓 스포츠 코칭 로봇.",
+      "summaryEn": "Ultra-lightweight AI coaching robot with real-time technique analysis, voice tips, and simulated match scenarios.",
+      "keyFeatures": [
+        "실시간 스윙·기술 분석",
+        "음성 가이드 코칭",
+        "테니스·피클볼·파델 겸용"
+      ],
+      "awardTier": "Honoree",
+      "awardCategories": [
+        "Sports & Fitness"
+      ],
+      "ctaPillar": "Transformation",
+      "kpmgKeywords": [
+        "피지컬 AI"
+      ],
+      "enterpriseAngles": [
+        "Physical AI"
+      ],
+      "preReleaseNote": "ces.tech 공식 2026-12-24 Innovation Awards Spotlight 기사 기준.",
+      "enterpriseProfile": null
+    },
+    {
+      "id": "prod-daive-hud",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ (2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "name": "DAÏVE HUD",
+      "nameKo": "DAÏVE 수중 풀컬러 HUD",
+      "companyId": "cmp-daive",
+      "companyName": "다이브 테크놀로지",
+      "categoryKo": "스포츠 및 피트니스",
+      "categoryEn": "Sports & Fitness",
+      "summaryKo": "호환 다이빙 마스크에 클립온 부착해 수심·다이빙 시간·탱크 압력·수온·안전 경고를 시야 내 풀컬러로 표시하는 스마트 다이빙 HUD.",
+      "summaryEn": "Clip-on underwater full-color HUD displaying depth, dive time, tank pressure, temperature, and safety alerts.",
+      "keyFeatures": [
+        "클립온 마스크 호환",
+        "풀컬러 시야 투사",
+        "실시간 탱크 압력·수온 안전 경고"
+      ],
+      "awardTier": "Honoree",
+      "awardCategories": [
+        "Sports & Fitness"
+      ],
+      "ctaPillar": "Exploration",
+      "kpmgKeywords": [
+        "디지털 헬스"
+      ],
+      "enterpriseAngles": [
+        "Physical AI"
+      ],
+      "preReleaseNote": "ces.tech 공식 2026-12-24 Innovation Awards Spotlight 기사 기준.",
+      "enterpriseProfile": null
+    },
+    {
+      "id": "prod-fittransformer-pivot",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ (2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "name": "FitTransformer Pivot Modular Home Gym Machine",
+      "nameKo": "FitTransformer Pivot 3-in-1 모듈러 홈 짐",
+      "companyId": "cmp-thousandshores",
+      "companyName": "사우전드쇼어스 (FitTransformer)",
+      "categoryKo": "스포츠 및 피트니스",
+      "categoryEn": "Sports & Fitness",
+      "summaryKo": "탈부착형 CoreModule™ 스마트 모터와 교체형 프레임으로 업라이트·리컴번트 바이크 및 일립티컬 3종 운동을 단일 스테이션으로 통합(12/24 공식 Spotlight Honoree).",
+      "summaryEn": "3-in-1 modular cardio station transforming between upright bike, recumbent bike, and elliptical via a detachable CoreModule™ smart motor.",
+      "keyFeatures": [
+        "탈부착 CoreModule™ 스마트 모터",
+        "3-in-1 유산소 모듈 전환",
+        "공간 절약형 홈 피트니스"
+      ],
+      "awardTier": "Honoree",
+      "awardCategories": [
+        "Sports & Fitness"
+      ],
+      "ctaPillar": "Transformation",
+      "kpmgKeywords": [
+        "헬스케어"
+      ],
+      "enterpriseAngles": [
+        "Physical AI"
+      ],
+      "preReleaseNote": "ces.tech 공식 2026-12-24 Innovation Awards Spotlight 기사 기준.",
+      "enterpriseProfile": null
     }
   ],
   "awards": [
@@ -21186,6 +21884,90 @@
       "boothNumber": null,
       "supportingOrgName": null,
       "summaryKo": "CES 2027 혁신상 3관왕 ASUS의 차세대 휴대용 게이밍 PC 대표 수상작."
+    },
+    {
+      "id": "awd-aqoir",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ (2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "productId": "prod-aqoir",
+      "companyId": "cmp-denver-life-sciences",
+      "productName": "Aqoir",
+      "companyName": "덴버 라이프 사이언스",
+      "country": "미국",
+      "tier": "Honoree",
+      "categoryEn": "Sports & Fitness",
+      "categoryKo": "스포츠 및 피트니스",
+      "announcedWave": "2026-11-09",
+      "kotraSupported": false,
+      "boothNumber": null,
+      "supportingOrgName": null,
+      "summaryKo": "광학 센서·머신러닝 기반 생리학적 수분 상태 직접 측정 스마트 워터보틀(12/24 공식 Spotlight)."
+    },
+    {
+      "id": "awd-pongbot-aura",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ (2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "productId": "prod-pongbot-aura",
+      "companyId": "cmp-pongbot",
+      "productName": "Pongbot Aura",
+      "companyName": "퐁봇",
+      "country": "글로벌",
+      "tier": "Honoree",
+      "categoryEn": "Sports & Fitness",
+      "categoryKo": "스포츠 및 피트니스",
+      "announcedWave": "2026-11-09",
+      "kotraSupported": false,
+      "boothNumber": null,
+      "supportingOrgName": null,
+      "summaryKo": "테니스·피클볼·파델 실시간 기술 분석 및 음성 코칭 초경량 AI 로봇(12/24 공식 Spotlight)."
+    },
+    {
+      "id": "awd-daive-hud",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ (2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "productId": "prod-daive-hud",
+      "companyId": "cmp-daive",
+      "productName": "DAÏVE HUD",
+      "companyName": "다이브 테크놀로지",
+      "country": "싱가포르",
+      "tier": "Honoree",
+      "categoryEn": "Sports & Fitness",
+      "categoryKo": "스포츠 및 피트니스",
+      "announcedWave": "2026-11-09",
+      "kotraSupported": false,
+      "boothNumber": null,
+      "supportingOrgName": null,
+      "summaryKo": "다이빙 마스크 클립온 수중 풀컬러 텔레메트리·안전 경고 HUD(12/24 공식 Spotlight)."
+    },
+    {
+      "id": "awd-fittransformer-pivot",
+      "sourceId": "src-ces-official-2027",
+      "sourceLocator": "ces.tech/articles/ (2026-12-24)",
+      "sourceAsOf": "2026-12-24",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
+      "productId": "prod-fittransformer-pivot",
+      "companyId": "cmp-thousandshores",
+      "productName": "FitTransformer Pivot Modular Home Gym Machine",
+      "companyName": "사우전드쇼어스 (FitTransformer)",
+      "country": "글로벌",
+      "tier": "Honoree",
+      "categoryEn": "Sports & Fitness",
+      "categoryKo": "스포츠 및 피트니스",
+      "announcedWave": "2026-11-09",
+      "kotraSupported": false,
+      "boothNumber": null,
+      "supportingOrgName": null,
+      "summaryKo": "탈부착형 CoreModule™ 기반 3-in-1 모듈러 홈 피트니스 스테이션(12/24 공식 Spotlight)."
     }
   ],
   "awardSnapshots": [
@@ -21536,9 +22318,9 @@
       "id": "venue-lvcc-south",
       "sourceId": "src-kotra-kpmg-merged",
       "sourceLocator": "KOTRA PDF p.66, 73–74 / 삼정KPMG Slide 3, 63",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Cross Checked",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "nameKo": "LVCC South Hall",
       "nameEn": "LVCC South Hall (Halls 1–3)",
       "campus": "LVCC Campus",
@@ -21548,8 +22330,8 @@
         "제조 AX",
         "글로벌 국가관 (Hall 1–2)"
       ],
-      "ces2027ChangesKo": "South Hall 3에 첨단 제조·로보틱스·자동화 허브 신설. KOREA M.AX 공동관(40021) 및 인스파이어 로보츠·덱스멀 집결.",
-      "ces2027ChangesEn": "New South Hall 3 robotics & automation hub featuring KOREA M.AX Pavilion (40021) and precision actuators.",
+      "ces2027ChangesKo": "South Hall 3에 첨단 제조·로보틱스·자동화 허브 신설. KOREA M.AX 공동관(40021) 및 인스파이어 로보츠·덱스멀 집결. [12/1–2 CTA 공식] 50,000 sq.ft. 로보틱스·핵심부품 전용관 신설(Agility·DEEP Robotics·Haply·Neura·Sharpa), 120,000 sq.ft. 엔터프라이즈 AI 연계 및 CTA Robotics & Physical AI Working Group 출범.",
+      "ces2027ChangesEn": "New South Hall 3 robotics & automation hub featuring KOREA M.AX Pavilion (40021) and precision actuators. [CTA Dec 1–2] Debuts a 50,000 sq.ft. dedicated robotics & components space alongside 120,000 sq.ft. of enterprise AI and CTA's Robotics & Physical AI Working Group.",
       "transportTipKo": "LVCC South Hall 1–2 액세서리·국가관, Hall 3 로보틱스 특화",
       "conceptualCoords": {
         "x": 58,
@@ -24398,9 +25180,9 @@
       "id": "conflict-keynote-jan6",
       "sourceId": "src-kotra-kpmg-merged",
       "sourceLocator": "KOTRA PDF p.8–9, 12 vs 삼정KPMG Slide 9–10",
-      "sourceAsOf": "2026-12-07",
-      "verificationStatus": "Conflicting",
-      "updatedAt": "2026-12-17T20:00:00+09:00",
+      "sourceAsOf": "2026-12-25",
+      "verificationStatus": "Official Verified",
+      "updatedAt": "2026-12-25T19:50:00+09:00",
       "topicKo": "1월 6일(수) 기조연설 일정 및 스텔란티스·워너뮤직그룹 편성 상충",
       "topicEn": "Jan 6 Keynote Schedule & Speaker Conflict (Stellantis vs Warner Music Group)",
       "category": "Schedule",
@@ -24412,13 +25194,13 @@
         "value": "1월 6일 8:30 AM = CTA 산업현황 발표 + 스텔란티스(안토니오 필로사 CEO); 1월 6일 2:00 PM = 워너뮤직그룹(로버트 킨슬 CEO). 테이크투·어질리티 키노트 미기재."
       },
       "sourceBClaim": {
-        "sourceId": "src-kpmg-2027",
-        "locator": "삼정KPMG Slide 9–10 / Deloitte p.15 / ces.tech 공식 (2026-12-18)",
-        "asOf": "2026-12-18",
-        "value": "삼정KPMG·Deloitte p.15 및 공식 ces.tech 일정표 모두 1/6 8:30–10:00 AM PST를 CTA State of the Industry(Kinsey Fabrizio·Gary Shapiro) + 워너뮤직그룹(로버트 킨슬)으로 표기. 추가로 ces.tech 공식에서 퀄컴 크리스티아노 아몬 CEO의 CES Foundry 기조연설(1/6 10:40 AM) 확인."
+        "sourceId": "src-ces-official-2027",
+        "locator": "ces.tech/attend/keynotes/ & Just Auto·Automotive World (2026-12-22~25)",
+        "asOf": "2026-12-25",
+        "value": "Stellantis가 현금흐름 방어·비용 절감(FaSTLAne 2030)으로 2026-12-21~22 CES 2027 불참 및 안토니오 필로사 CEO 기조연설 취소를 공식 발표. 공식 ces.tech/attend/keynotes/는 1/6 08:30–10:00 AM PST 슬롯을 CTA State of the Industry Address(Kinsey Fabrizio·Gary Shapiro) + 워너뮤직그룹(로버트 킨슬 CEO)으로 단독 확정."
       },
-      "resolutionPolicy": "4개 출처(KOTRA·KPMG·Deloitte·ces.tech) 교차검증 결과 1/6 오전 8:30 AM WMG 편성이 최신 공식 일정으로 우세하나, KOTRA 원문(스텔란티스 8:30 AM / WMG 2:00 PM)과 Deloitte p.6 요약 간 차이가 잔존하므로 두 기록을 보존 표시.",
-      "requiresOfficialVerification": true
+      "resolutionPolicy": "[공식 해소 완료 · 2026-12-25] Stellantis의 12/22 불참·취소 확정으로 4자 상충이 해소되었습니다. 감사 추적을 위해 KOTRA 초기 기록(11/15)은 취소·변경 태그와 함께 보존하고, 공식 확정 일정인 WMG 1/6 08:30–10:00 AM PST를 기준으로 표시합니다.",
+      "requiresOfficialVerification": false
     },
     {
       "id": "conflict-award-snapshot",
@@ -24581,13 +25363,13 @@
     "kotraPagesAnalyzed": 84,
     "kpmgSlidesAnalyzed": 71,
     "deloittePagesAnalyzed": 53,
-    "officialWebSourcesVerified": 6,
+    "officialWebSourcesVerified": 12,
     "kpmgTablesParsed": 16,
-    "rawCompanyMentions": 189,
-    "deduplicatedCompanies": 147,
+    "rawCompanyMentions": 193,
+    "deduplicatedCompanies": 151,
     "duplicatesMerged": 42,
     "confirmedBestOfInnovationProducts": 38,
-    "confirmedHonoreeProducts": 30,
+    "confirmedHonoreeProducts": 34,
     "confirmedBoothMappings": 71,
     "conflictsDetected": 7,
     "extractionCompletionPercent": 100.0,
