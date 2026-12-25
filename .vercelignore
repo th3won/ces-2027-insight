@@ -1,0 +1,9 @@
+# Exclude raw full-text source extracts, test artifacts, and local env files from Vercel uploads
+data/raw/
+.env
+.env.*
+playwright-report/
+test-results/
+tests/
+docs/screenshots/
+*.tsbuildinfo

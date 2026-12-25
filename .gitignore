@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.vercel/
+out/
+.env
+.env.*
+!.env.example
+# Raw full-text source extracts & original PDF/PPTX must NOT be committed/redistributed publicly
+data/raw/
+playwright-report/
+test-results/
+.DS_Store
+*.tsbuildinfo
