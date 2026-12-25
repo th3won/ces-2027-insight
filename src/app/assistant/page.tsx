@@ -15,6 +15,7 @@ const SAMPLE_QUESTIONS = [
   "폐쇄망 환경에 적용 가능한 AI 솔루션을 찾아줘.",
   "CES 2027 기술을 기반으로 신규 SaaS 아이디어를 발굴해줘.",
   "딜로이트 프리뷰 기준 AI 토크노믹스·SOCAMM2·Re.Pulse 핵심을 정리해줘.",
+  "삼일PwC Korea Next 8 기준 한국의 AI 인프라·제조 AI·차세대 에너지 경쟁력과 과제는?",
   "CTO 보고용 CES 2027 핵심 브리핑을 작성해줘.",
 ];
 
@@ -119,7 +120,7 @@ export default function AiResearchAssistantPage() {
         <div>
           <strong>RAG 실행 상태:</strong>{" "}
           {llmStatus?.noticeKo ??
-            "로컬 근거 검색 엔진(KOTRA 84p + 삼정KPMG 71s + Deloitte 53p + 공식 Web 208 청크) 연결 확인 중..."}
+            "로컬 근거 검색 엔진(KOTRA 84p + 삼정KPMG 71s + Deloitte 53p + 삼일PwC 48p + 공식 Web 253 청크) 연결 확인 중..."}
         </div>
       </div>
 

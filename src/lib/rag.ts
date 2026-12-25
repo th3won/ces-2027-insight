@@ -29,8 +29,14 @@ const SYNONYM_MAP: Record<string, string[]> = {
   "배터리": ["re.pulse", "lg에너지솔루션", "삼성sdi", "u8a3", "ups", "진단", "전고체"],
   "딜로이트": ["deloitte", "토크노믹스", "관전", "포인트", "skybox", "349", "socamm2", "re.pulse"],
   "퀄컴": ["qualcomm", "amon", "아몬", "foundry", "파운드리", "snapdragon", "4901"],
-  "양자": ["quantum", "q-day", "d-wave", "ibm", "암호"],
+  "양자": ["quantum", "q-day", "d-wave", "ibm", "암호", "pqc", "아이온큐", "양자클러스터", "윌로우"],
   "셔틀": ["교통", "vegas", "loop", "배지", "공항", "tech express"],
+  "삼일": ["pwc", "korea next 8", "미래산업", "경제복잡성", "aidc", "메가프로젝트", "제조ai"],
+  "pwc": ["삼일", "korea next 8", "미래산업", "smr", "hvdc", "핵융합", "바이오헬스"],
+  "에너지": ["smr", "i-smr", "전고체", "나트륨이온", "hvdc", "두산에너빌리티", "효성중공업", "청정수소", "핵융합", "kstar"],
+  "우주": ["누리호", "한화에어로스페이스", "한화시스템", "쎄트렉아이", "인텔리안테크", "leo", "sar", "방산", "팔란티어", "안두릴"],
+  "바이오": ["신약", "cdmo", "adc", "삼성바이오로직스", "알테오젠", "루닛", "뷰노", "딥카스"],
+  "제조": ["m.ax", "자율공장", "sdf", "로봇 밀도", "예지보전", "프리비전", "스마트팩토리"],
   "saas": ["플랫폼", "api", "엔터프라이즈", "구독", "flowscore", "zonic", "신사업"],
   "cto": ["아키텍처", "인프라", "데이터센터", "트렌드", "전환", "파운드리", "최고혁신상"],
 };
@@ -171,7 +177,7 @@ export async function executeGroundedRag(rawQuery: string): Promise<{
         createdAt: now,
         sections: {
           executiveConclusion:
-            "첨부된 KOTRA(84p)·삼정KPMG(71s)·Deloitte(53p) 원본 자료 및 공식 ces.tech 근거에서 해당 질의와 직접 일치하는 문서를 찾지 못했습니다. 임의 답변을 생성하지 않으므로 키워드를 구체화해 다시 검색해 주세요.",
+            "첨부된 KOTRA(84p)·삼정KPMG(71s)·Deloitte(53p)·삼일PwC 미래산업 2027(48p) 원본 자료 및 공식 ces.tech 근거에서 해당 질의와 직접 일치하는 문서를 찾지 못했습니다. 임의 답변을 생성하지 않으므로 키워드를 구체화해 다시 검색해 주세요.",
           sourceEvidence: [],
           technicalAnalysis: "검색된 원문 근거가 없어 기술 분석을 보류합니다.",
           industryApplicability: "미확인 (원문 근거 부재).",
@@ -189,7 +195,7 @@ export async function executeGroundedRag(rawQuery: string): Promise<{
   const productNames = matched.products.map((p) => `${p.companyName} '${p.name}'[${p.awardTier}]`).join(", ");
   const citationsList = evidence.map((e) => `${e.locator}(기준일 ${e.asOf})`).join(", ");
 
-  let executiveConclusion = `KOTRA(84p)·삼정KPMG(71s)·Deloitte(53p) 원본 문서에서 ${evidence.length}건의 직접 근거를 검색했습니다. 질의("${sanitized}")와 관련해 ${
+  let executiveConclusion = `KOTRA(84p)·삼정KPMG(71s)·Deloitte(53p)·삼일PwC(48p) 원본 문서에서 ${evidence.length}건의 직접 근거를 검색했습니다. 질의("${sanitized}")와 관련해 ${
     companyNames || "주요 CES 2027 참가 기업"
   } 및 ${productNames || "핵심 혁신상 수상 기술"}이 핵심 축으로 확인됩니다.`;
 
@@ -256,7 +262,7 @@ export async function executeGroundedRag(rawQuery: string): Promise<{
       : `검색된 근거는 CTA 3대 기술 축(Foundation·Transformation·Exploration) 중 현장 AX 전환 및 온디바이스/폐쇄망 엔터프라이즈 적용 시나리오와 직결됩니다. 관련 기업: ${companyNames || "상세 탭 참조"}.`;
 
   const risksAndLimitations = [
-    "• 본 응답의 사실 데이터는 CES 2027 사전 발표 자료(삼정KPMG 2026-11-09·12-07 / Deloitte 2026-11-10·12-01 / KOTRA 2026-11-15 / 공식 ces.tech 2026-12-18 기준)에 한정되며 실제 상용 출시·가격·벤치마크 수치는 별도 검증이 필요합니다.",
+    "• 본 응답의 사실 데이터는 4대 분석 리포트(삼정KPMG 2026-11-09·12-07 / Deloitte 2026-11-10·12-01 / KOTRA 2026-11-15 / 삼일PwC 미래산업 2027 2026-12) 및 공식 ces.tech(2026-12-18) 기준에 한정되며 실제 상용 출시·가격·벤치마크 수치는 별도 검증이 필요합니다.",
     "• 혁신상 총량(353개 vs 349개 vs 398개) 및 1월 6일 기조연설 편성은 보고서 간 기준일·일정 차이가 존재하므로 공식 CES 발표를 최종 확인해야 합니다.",
     !llmStatus.llmEnabled
       ? "• 현재 외부 LLM API 키가 미설정되어 로컬 근거 검색·구조화 엔진 모드로 동작 중입니다."

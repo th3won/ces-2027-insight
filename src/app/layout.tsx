@@ -5,7 +5,7 @@ import { AppShell } from "@/components/layout/AppShell";
 export const metadata: Metadata = {
   title: "CES 2027 INSIGHT — Technology Intelligence Platform",
   description:
-    "Next Starts Here. Discover Technology. Explore Innovation. Build the Future. KOTRA, Samjong KPMG, Deloitte & Official CES verified Technology Intelligence Platform.",
+    "Next Starts Here. Discover Technology. Explore Innovation. Build the Future. KOTRA, Samjong KPMG, Deloitte, Samil PwC Korea Next 8 & Official CES verified Technology Intelligence Platform.",
   robots: {
     index: false,
     follow: false,

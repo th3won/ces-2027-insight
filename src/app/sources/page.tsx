@@ -58,11 +58,11 @@ export default function SourceDataManagementPage() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5 text-xs">
           <div className="rounded-lg bg-[var(--bg-elevated)] p-3">
             <div className="text-slate-400">분석 완료 원본</div>
-            <div className="mt-1 font-mono text-base font-bold text-blue-400">
-              {stats.kotraPagesAnalyzed}p + {stats.kpmgSlidesAnalyzed}s + {stats.deloittePagesAnalyzed ?? 0}p
+            <div className="mt-1 font-mono text-sm font-bold text-blue-400">
+              {stats.kotraPagesAnalyzed}p + {stats.kpmgSlidesAnalyzed}s + {stats.deloittePagesAnalyzed ?? 0}p + {stats.pwcPagesAnalyzed ?? 0}p
             </div>
             <div className="text-[10px] text-slate-400">
-              PPTX 표 {stats.kpmgTablesParsed}개 · 공식 Web {stats.officialWebSourcesVerified ?? 0}건
+              4대 리포트 {cesDataset.sourcePages.length}단위 · 공식 Web {stats.officialWebSourcesVerified ?? 0}건
             </div>
           </div>
           <div className="rounded-lg bg-[var(--bg-elevated)] p-3">
@@ -234,6 +234,7 @@ export default function SourceDataManagementPage() {
               <option value="src-kotra-2027">KOTRA PDF (84p)</option>
               <option value="src-kpmg-2027">삼정KPMG PPTX (71s)</option>
               <option value="src-deloitte-2027">Deloitte PDF (53p)</option>
+              <option value="src-pwc-future-2027">삼일PwC 미래산업 PDF (48p)</option>
             </select>
           </div>
         </div>

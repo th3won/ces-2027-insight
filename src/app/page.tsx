@@ -36,6 +36,7 @@ import { ProvenanceBar, VerificationBadge } from "@/components/ui/VerificationBa
 export default function ExecutiveDashboardPage() {
   const { locale, timezone, bookmarks } = useWorkspaceStore();
   const [snapshotDate, setSnapshotDate] = useState<"2026-11-09" | "2026-11-10" | "2026-11-15">("2026-11-15");
+  const [activeNext8Id, setActiveNext8Id] = useState<string>("pwc-next-1");
   const [countdown, setCountdown] = useState<ReturnType<typeof getCesCountdown> | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
@@ -70,6 +71,8 @@ export default function ExecutiveDashboardPage() {
   const ctaPillars = cesDataset.technologyCategories.filter((c) => c.taxonomy === "CTA_PILLAR");
   const kpmgKeywords = cesDataset.technologyCategories.filter((c) => c.taxonomy === "KPMG_KEYWORD");
   const deloitteWatchpoints = cesDataset.technologyCategories.filter((c) => c.taxonomy === "DELOITTE_WATCHPOINT");
+  const koreaNext8 = cesDataset.koreaNext8Benchmarks ?? [];
+  const selectedNext8 = koreaNext8.find((x) => x.id === activeNext8Id) ?? koreaNext8[0] ?? null;
   const spotlightCompanies = cesDataset.companies.filter((c) =>
     ["cmp-nvidia", "cmp-samsung", "cmp-lg", "cmp-mobis", "cmp-qualcomm", "cmp-aibiz", "cmp-rumien", "cmp-galbot"].includes(c.id)
   );
@@ -94,8 +97,8 @@ export default function ExecutiveDashboardPage() {
               {ov.subSlogan}{" "}
               {t(
                 locale,
-                "KOTRA(84p)·삼정KPMG(71s)·Deloitte(53p) 3대 프리뷰와 공식 ces.tech 발표를 교차 검증해 기업·혁신상·아키텍처·신사업 인텔리전스를 제공합니다.",
-                "Cross-checked intelligence from KOTRA (84p), Samjong KPMG (71s), Deloitte (53p), and official ces.tech announcements."
+                "KOTRA(84p)·삼정KPMG(71s)·Deloitte(53p)·삼일PwC 미래산업 2027(48p) 4대 리포트와 공식 ces.tech 발표를 교차 검증해 기업·혁신상·아키텍처·국가 산업경쟁력 인텔리전스를 제공합니다.",
+                "Cross-checked intelligence from KOTRA (84p), Samjong KPMG (71s), Deloitte (53p), Samil PwC Korea Next 8 (48p), and official ces.tech announcements."
               )}
             </p>
             <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-mono text-slate-300">
@@ -506,6 +509,111 @@ export default function ExecutiveDashboardPage() {
                 </div>
               </Link>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* Samil PwC Korea Next 8 — National Future Industry Growth Map (p.9–45) */}
+      {koreaNext8.length > 0 && selectedNext8 && (
+        <section className="surface-card rounded-xl p-4 space-y-3" data-testid="pwc-korea-next-8-section">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-semibold flex items-center gap-1.5">
+                <TrendingUp className="h-4 w-4 text-amber-500" />
+                {t(
+                  locale,
+                  "삼일PwC 『미래산업 리포트 2027』 — 대한민국 미래 성장지도 (Korea Next 8)",
+                  "Samil PwC Future Industry Report 2027 — Korea Next 8"
+                )}
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                경제복잡성(ECI) · Near Jump(기존 강점 활용) &amp; Big Jump(미래 선점) 기준 8대 성장축별 기술격차·핵심과제
+              </p>
+            </div>
+            <ProvenanceBar locator="삼일PwC 미래산업 2027 p.9–45" asOf="2026-12-01" status="Source Reported" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+            {koreaNext8.map((item) => {
+              const active = item.id === selectedNext8.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveNext8Id(item.id)}
+                  data-testid={`next8-tab-${item.rank}`}
+                  className={`rounded-lg border p-2.5 text-left transition ${
+                    active
+                      ? "border-amber-500 bg-amber-500/15"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-amber-500/40"
+                  }`}
+                >
+                  <div className="font-mono text-[10px] font-bold text-amber-500">NEXT {item.rank}</div>
+                  <div className="mt-0.5 text-xs font-semibold truncate">
+                    {locale === "ko" ? item.nameKo : item.nameEn}
+                  </div>
+                  <div className="mt-0.5 text-[9px] text-slate-400 truncate">
+                    {item.tier.split(" (")[0]} · {item.ctaPillar}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-xs">
+            <div className="lg:col-span-5 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-500">
+                  Next {selectedNext8.rank} · {selectedNext8.tier}
+                </span>
+                <span className="rounded bg-blue-500/15 px-2 py-0.5 font-mono text-[10px] text-blue-400">
+                  CTA {selectedNext8.ctaPillar}
+                </span>
+              </div>
+              <h4 className="text-sm font-bold">{selectedNext8.nameKo} ({selectedNext8.nameEn})</h4>
+              <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{selectedNext8.koreaPositionSummary}</p>
+              <div className="rounded-lg bg-[var(--bg-surface)] p-2.5 border border-[var(--border-subtle)]">
+                <div className="font-semibold text-cyan-500 text-[11px] mb-1">국가별 기술격차·지표 벤치마크</div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-300">{selectedNext8.techGapSummary}</p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 space-y-2">
+              <div className="font-semibold text-[11px] text-blue-400">핵심 정량 지표 (삼일PwC 2027)</div>
+              <ul className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
+                {selectedNext8.keyMetrics.map((m) => (
+                  <li key={m}>• {m}</li>
+                ))}
+              </ul>
+              <div className="pt-1 text-[11px]">
+                <span className="font-semibold text-slate-400">한국 대표:</span>{" "}
+                <span>{selectedNext8.representativeKoreaCompanies.join(", ")}</span>
+              </div>
+              <div className="text-[11px]">
+                <span className="font-semibold text-slate-400">글로벌 대표:</span>{" "}
+                <span>{selectedNext8.representativeGlobalCompanies.join(", ")}</span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-3 space-y-2 border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] pt-2 lg:pt-0 lg:pl-3">
+              <div>
+                <div className="font-semibold text-[11px] text-emerald-500 mb-1">정부 핵심 과제</div>
+                <ul className="space-y-1 text-[11px] text-slate-500 dark:text-slate-300">
+                  {selectedNext8.govPriorities.slice(0, 2).map((g) => (
+                    <li key={g}>• {g}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <div className="font-semibold text-[11px] text-violet-400 mb-1">기업 전략 과제</div>
+                <ul className="space-y-1 text-[11px] text-slate-500 dark:text-slate-300">
+                  {selectedNext8.corpPriorities.slice(0, 2).map((c) => (
+                    <li key={c}>• {c}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="font-mono text-[10px] text-slate-400 pt-1">{selectedNext8.sourceLocator}</div>
+            </div>
           </div>
         </section>
       )}

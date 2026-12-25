@@ -39,15 +39,18 @@ describe("CES 2027 Normalized Dataset Integrity", () => {
     expect(kotra?.koreaBestSharePercent).toBe(65.2);
   });
 
-  it("integrates Deloitte 53p and official ces.tech sources cleanly with zero missing FKs", () => {
+  it("integrates Deloitte 53p, Samil PwC 48p (Korea Next 8), and official ces.tech sources cleanly with zero missing FKs", () => {
     const bestAwards = cesDataset.awards.filter((a) => a.tier === "Best of Innovation");
     expect(bestAwards.length).toBe(38);
     expect(cesDataset.supportingOrganizations.length).toBe(57);
     const totalCos = cesDataset.supportingOrganizations.reduce((a, o) => a + o.companyCount, 0);
     expect(totalCos).toBe(542);
     expect(cesDataset.extractionStats.deloittePagesAnalyzed).toBe(53);
+    expect(cesDataset.extractionStats.pwcPagesAnalyzed).toBe(48);
     expect(cesDataset.extractionStats.officialWebSourcesVerified).toBeGreaterThanOrEqual(6);
-    expect(cesDataset.companies.length).toBeGreaterThanOrEqual(127);
+    expect(cesDataset.koreaNext8Benchmarks?.length).toBe(8);
+    expect(cesDataset.companies.length).toBeGreaterThanOrEqual(147);
+    expect(cesDataset.businessOpportunities.length).toBeGreaterThanOrEqual(10);
     expect(cesDataset.booths.length).toBeGreaterThanOrEqual(71);
     expect(cesDataset.keynotes.length).toBe(8);
     expect(cesDataset.keynotes.some((k) => k.companyName === "Qualcomm")).toBe(true);
@@ -136,14 +139,18 @@ describe("Security, Local Grounded RAG, and AI Agent Orchestrator", () => {
     expect(isSafeExternalUrl(null)).toBe(false);
   });
 
-  it("retrieves real grounded KOTRA/KPMG/Deloitte evidence and refuses fabrication on unmatched queries", async () => {
+  it("retrieves real grounded KOTRA/KPMG/Deloitte/PwC evidence and refuses fabrication on unmatched queries", async () => {
     const grounded = await executeGroundedRag("폐쇄망 환경에 적용 가능한 AI 인프라와 반도체 진단 솔루션은?");
     expect(grounded.report.sections.sourceEvidence.length).toBeGreaterThan(0);
-    expect(grounded.report.sections.citationsSummary).toMatch(/KOTRA|삼정KPMG|Deloitte/);
+    expect(grounded.report.sections.citationsSummary).toMatch(/KOTRA|삼정KPMG|Deloitte|삼일PwC/);
 
     const deloitteRag = await executeGroundedRag("딜로이트 프리뷰의 삼성 SOCAMM2와 LG에너지솔루션 Re.Pulse 배터리 진단");
     expect(deloitteRag.report.sections.sourceEvidence.length).toBeGreaterThan(0);
     expect(deloitteRag.report.sections.citationsSummary).toMatch(/Deloitte/);
+
+    const pwcRag = await executeGroundedRag("삼일PwC Korea Next 8 차세대 에너지 SMR HVDC 전고체전지 KSTAR");
+    expect(pwcRag.report.sections.sourceEvidence.length).toBeGreaterThan(0);
+    expect(pwcRag.report.sections.citationsSummary).toMatch(/삼일PwC/);
 
     const unmatched = await executeGroundedRag("zzxxyyqq12345nonexistenttoken");
     expect(unmatched.report.sections.sourceEvidence.length).toBe(0);

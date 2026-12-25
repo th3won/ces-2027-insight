@@ -184,7 +184,7 @@ export async function runAgent(
   switch (role) {
     case "DocumentExtractionAgent":
       return runWithRetry(role, 1, async () => ({
-        summary: `KOTRA ${cesDataset.extractionStats.kotraPagesAnalyzed}p + 삼정KPMG ${cesDataset.extractionStats.kpmgSlidesAnalyzed}s + Deloitte ${cesDataset.extractionStats.deloittePagesAnalyzed ?? 0}p + 공식 Web ${cesDataset.extractionStats.officialWebSourcesVerified ?? 0}건 추출 완료율 ${cesDataset.extractionStats.extractionCompletionPercent}% 확인`,
+        summary: `KOTRA ${cesDataset.extractionStats.kotraPagesAnalyzed}p + 삼정KPMG ${cesDataset.extractionStats.kpmgSlidesAnalyzed}s + Deloitte ${cesDataset.extractionStats.deloittePagesAnalyzed ?? 0}p + 삼일PwC ${cesDataset.extractionStats.pwcPagesAnalyzed ?? 0}p + 공식 Web ${cesDataset.extractionStats.officialWebSourcesVerified ?? 0}건 추출 완료율 ${cesDataset.extractionStats.extractionCompletionPercent}% 확인`,
         data: {
           documentsCount: cesDataset.sourceDocuments.length,
           stats: cesDataset.extractionStats,

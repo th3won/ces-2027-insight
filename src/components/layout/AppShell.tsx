@@ -165,7 +165,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Local-First Intelligence
             </div>
             <p className="mt-0.5 leading-relaxed">
-              KOTRA (84p) · 삼정KPMG (71s) · Deloitte (53p) · 공식 ces.tech 교차검증 기반. 원문 미확인 항목은 임의 생성하지 않습니다.
+              KOTRA(84p)·삼정KPMG(71s)·Deloitte(53p)·삼일PwC(48p)·공식 ces.tech 교차검증 기반. 원문 미확인 항목은 임의 생성하지 않습니다.
             </p>
           </div>
         )}

@@ -105,9 +105,16 @@ export const KeynoteSchema = ProvenanceSchema.extend({
 });
 export type Keynote = z.infer<typeof KeynoteSchema>;
 
-// 6. TechnologyCategory (CTA / KPMG / Enterprise taxonomies)
+// 6. TechnologyCategory (CTA / KPMG / Enterprise / Deloitte / PwC taxonomies)
 export const TechnologyCategorySchema = ProvenanceSchema.extend({
-  taxonomy: z.enum(["CTA_PILLAR", "KPMG_KEYWORD", "ENTERPRISE_ANGLE", "RADAR_DOMAIN", "DELOITTE_WATCHPOINT"]),
+  taxonomy: z.enum([
+    "CTA_PILLAR",
+    "KPMG_KEYWORD",
+    "ENTERPRISE_ANGLE",
+    "RADAR_DOMAIN",
+    "DELOITTE_WATCHPOINT",
+    "PWC_KOREA_NEXT_8",
+  ]),
   nameKo: z.string(),
   nameEn: z.string(),
   descriptionKo: z.string(),
@@ -486,6 +493,24 @@ export const DataConflictSchema = ProvenanceSchema.extend({
 });
 export type DataConflict = z.infer<typeof DataConflictSchema>;
 
+// 22. KoreaNext8Benchmark (Samil PwC Future Industry Report 2027)
+export const KoreaNext8BenchmarkSchema = ProvenanceSchema.extend({
+  rank: z.number().int().min(1).max(8),
+  tier: z.enum(["Tier 1 (Near Jump · Core Infra)", "Tier 2 (Near Jump · Core Evolution)", "Tier 3 (Big Jump · Strategic)"]),
+  nameKo: z.string(),
+  nameEn: z.string(),
+  ctaPillar: z.enum(["Foundation", "Transformation", "Exploration"]),
+  keyMetrics: z.array(z.string()),
+  koreaPositionSummary: z.string(),
+  techGapSummary: z.string(),
+  globalTrendSummary: z.string(),
+  representativeGlobalCompanies: z.array(z.string()),
+  representativeKoreaCompanies: z.array(z.string()),
+  govPriorities: z.array(z.string()),
+  corpPriorities: z.array(z.string()),
+});
+export type KoreaNext8Benchmark = z.infer<typeof KoreaNext8BenchmarkSchema>;
+
 // Root Dataset Container
 export const CesDatasetSchema = z.object({
   generatedAt: z.string(),
@@ -563,10 +588,12 @@ export const CesDatasetSchema = z.object({
   koreaPavilion: KoreaPavilionSchema,
   businessOpportunities: z.array(BusinessOpportunitySchema),
   dataConflicts: z.array(DataConflictSchema),
+  koreaNext8Benchmarks: z.array(KoreaNext8BenchmarkSchema).optional(),
   extractionStats: z.object({
     kotraPagesAnalyzed: z.number().int(),
     kpmgSlidesAnalyzed: z.number().int(),
     deloittePagesAnalyzed: z.number().int(),
+    pwcPagesAnalyzed: z.number().int().optional(),
     officialWebSourcesVerified: z.number().int(),
     kpmgTablesParsed: z.number().int(),
     rawCompanyMentions: z.number().int(),

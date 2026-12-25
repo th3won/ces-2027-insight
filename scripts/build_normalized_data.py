@@ -2148,6 +2148,9 @@ def main():
     from enrich_deloitte_and_official import enrich
     enrich(dataset, rag_chunks)
 
+    from enrich_pwc_future2027 import enrich_pwc
+    enrich_pwc(dataset, rag_chunks)
+
     OUT_DATASET.write_text(json.dumps(dataset, ensure_ascii=False, indent=2), encoding="utf-8")
     OUT_RAG.write_text(json.dumps({"generatedAt": dataset["generatedAt"], "chunks": rag_chunks}, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -2156,7 +2159,7 @@ def main():
     print(f"  Companies: {len(dataset['companies'])} | Products: {len(dataset['products'])} | Awards: {len(dataset['awards'])} (Best: {st['confirmedBestOfInnovationProducts']}, Honoree: {st['confirmedHonoreeProducts']})")
     print(f"  Booths: {len(dataset['booths'])} | Venues: {len(dataset['venues'])} | Supporting Orgs: {len(dataset['supportingOrganizations'])} (542 companies)")
     print(f"  Events: {len(dataset['events'])} | Keynotes: {len(dataset['keynotes'])} | Technologies: {len(dataset['technologies'])} | Opportunities: {len(dataset['businessOpportunities'])} | Conflicts: {len(dataset['dataConflicts'])}")
-    print(f"  Sources: KOTRA {st['kotraPagesAnalyzed']}p + KPMG {st['kpmgSlidesAnalyzed']}s + Deloitte {st['deloittePagesAnalyzed']}p + Official Web ({st['officialWebSourcesVerified']} refs)")
+    print(f"  Sources: KOTRA {st['kotraPagesAnalyzed']}p + KPMG {st['kpmgSlidesAnalyzed']}s + Deloitte {st['deloittePagesAnalyzed']}p + PwC {st.get('pwcPagesAnalyzed', 0)}p + Official Web ({st['officialWebSourcesVerified']} refs)")
     print(f"RAG Index written: {OUT_RAG} ({OUT_RAG.stat().st_size / 1024:.1f} KB, {len(rag_chunks)} chunks)")
 
 
