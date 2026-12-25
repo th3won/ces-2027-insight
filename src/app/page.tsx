@@ -76,7 +76,7 @@ export default function ExecutiveDashboardPage() {
   const spotlightCompanies = cesDataset.companies.filter((c) =>
     ["cmp-nvidia", "cmp-samsung", "cmp-lg", "cmp-mobis", "cmp-qualcomm", "cmp-aibiz", "cmp-rumien", "cmp-galbot"].includes(c.id)
   );
-  const keyEvents = cesDataset.events.filter((e) => e.eventType === "Keynote").slice(0, 5);
+  const keyEvents = cesDataset.events.filter((e) => e.eventType === "Keynote" && !e.isCancelled).slice(0, 5);
 
   return (
     <div className="space-y-5">
@@ -97,8 +97,8 @@ export default function ExecutiveDashboardPage() {
               {ov.subSlogan}{" "}
               {t(
                 locale,
-                "KOTRA(84p)·삼정KPMG(71s)·Deloitte(53p)·삼일PwC 미래산업 2027(48p) 4대 리포트와 공식 ces.tech 발표를 교차 검증해 기업·혁신상·아키텍처·국가 산업경쟁력 인텔리전스를 제공합니다.",
-                "Cross-checked intelligence from KOTRA (84p), Samjong KPMG (71s), Deloitte (53p), Samil PwC Korea Next 8 (48p), and official ces.tech announcements."
+                "KOTRA(84p)·삼정KPMG(71s)·Deloitte(53p)·삼일PwC 미래산업 2027(48p) 4대 리포트와 공식 ces.tech(2026-12-25) 발표를 교차 검증해 기업·혁신상·아키텍처·국가 산업경쟁력 인텔리전스를 제공합니다.",
+                "Cross-checked intelligence from KOTRA (84p), Samjong KPMG (71s), Deloitte (53p), Samil PwC Korea Next 8 (48p), and official ces.tech (2026-12-25) announcements."
               )}
             </p>
             <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-mono text-slate-300">
@@ -185,9 +185,9 @@ export default function ExecutiveDashboardPage() {
             href: "/sources",
             label: t(locale, "검출된 출처 상충", "Cross-Source Conflicts"),
             value: `${cesDataset.dataConflicts.length}건`,
-            sub: t(locale, "일정·집계시점 투명 분리", "Schedule & snapshot diffs logged"),
+            sub: t(locale, "공식 해소·집계 분리 관리", "Resolved & snapshot diffs"),
             accent: "text-rose-500",
-            loc: "Source Audit",
+            loc: "Source Audit · 12/25",
           },
         ].map((kpi) => (
           <Link
@@ -206,6 +206,37 @@ export default function ExecutiveDashboardPage() {
             <div className="mt-1.5 font-mono text-[10px] text-slate-400 truncate">{kpi.loc}</div>
           </Link>
         ))}
+      </section>
+
+      {/* Dec 25, 2026 Official Update Highlights Strip */}
+      <section className="rounded-xl border border-cyan-500/35 bg-cyan-500/10 p-3.5 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between text-xs">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded bg-cyan-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-500">
+              2026-12-25 공식 업데이트 하이라이트
+            </span>
+            <VerificationBadge status="Official Verified" compact />
+          </div>
+          <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
+            <strong>①</strong> 스텔란티스(12/22) 불참·키노트 취소 확정 → 1/6 08:30 AM WMG 합동 무대로 4자 상충 해소 ·{" "}
+            <strong>②</strong> LVCC South Hall 3 50,000 ft² 로보틱스 전용관 신설(CTA 12/1) ·{" "}
+            <strong>③</strong> 美·글로벌 정책 리더 150+명 IPS &amp; <span className="font-mono">live.ces.tech</span> 생중계 세션 반영
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/timeline"
+            className="rounded-lg bg-cyan-600 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-cyan-500"
+          >
+            확정 일정 보기
+          </Link>
+          <Link
+            href="/sources"
+            className="rounded-lg border border-cyan-500/40 px-3 py-1.5 text-[11px] font-medium text-cyan-600 dark:text-cyan-300 hover:bg-cyan-500/10"
+          >
+            변경점 Diff 점검
+          </Link>
+        </div>
       </section>
 
       {/* Bento Row 1: Korea Best Share Donut + Award YoY Growth Bar Chart + Today's Insight */}
@@ -683,7 +714,7 @@ export default function ExecutiveDashboardPage() {
                     <span className="font-mono font-semibold text-cyan-500">
                       {fmt.dateLabel} · {fmt.timeRange} {fmt.tzShort}
                     </span>
-                    {ev.conflictId ? (
+                    {ev.verificationStatus === "Conflicting" ? (
                       <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-400">
                         <AlertTriangle className="h-3 w-3" /> 출처 상충
                       </span>

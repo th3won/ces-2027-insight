@@ -24,6 +24,7 @@ import {
   Search,
   Server,
   Sun,
+  WifiOff,
   X,
 } from "lucide-react";
 import { NAV_ITEMS, t } from "@/lib/i18n";
@@ -62,9 +63,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
 
   useEffect(() => {
     setHydrated(true);
+    setIsOnline(navigator.onLine);
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
   }, []);
 
   useEffect(() => {
@@ -90,6 +106,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const currentNav = NAV_ITEMS.find((item) =>
     item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
   );
+
+  const mobileQuickLinks = [
+    { href: "/", labelKo: "홈", labelEn: "Home", Icon: LayoutDashboard },
+    { href: "/timeline", labelKo: "일정", labelEn: "Schedule", Icon: Calendar },
+    { href: "/expo-navigator", labelKo: "전시장", labelEn: "Expo", Icon: Map },
+    { href: "/assistant", labelKo: "AI", labelEn: "AI", Icon: Bot },
+    { href: "/workspace", labelKo: "메모", labelEn: "Notes", Icon: Bookmark },
+  ];
 
   return (
     <div className="flex min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)]">
@@ -162,10 +186,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {!sidebarCollapsed && (
           <div className="border-t border-[var(--border-subtle)] p-3 text-[11px] text-slate-500 dark:text-slate-400">
             <div className="font-medium text-slate-700 dark:text-slate-300">
-              Local-First Intelligence
+              Local-First &amp; Offline PWA
             </div>
             <p className="mt-0.5 leading-relaxed">
-              KOTRA(84p)·삼정KPMG(71s)·Deloitte(53p)·삼일PwC(48p)·공식 ces.tech 교차검증 기반. 원문 미확인 항목은 임의 생성하지 않습니다.
+              KOTRA(84p)·삼정KPMG(71s)·Deloitte(53p)·삼일PwC(48p)·공식 ces.tech (2026-12-25) 교차검증 기반. 원문 미확인 항목은 임의 생성하지 않습니다.
             </p>
           </div>
         )}
@@ -240,6 +264,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       : currentNav.labelEn
                     : "CES 2027 INSIGHT"}
                 </h1>
+                {hydrated && !isOnline && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-500 whitespace-nowrap"
+                    data-testid="offline-badge"
+                  >
+                    <WifiOff className="h-3 w-3" />
+                    오프라인 현장 모드
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -300,10 +333,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Main Content Viewport */}
-        <main className="flex-1 p-3 sm:p-5 lg:p-6 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-3 pb-20 sm:p-5 sm:pb-20 lg:p-6 lg:pb-6 max-w-[1600px] w-full mx-auto">
           {children}
         </main>
       </div>
+
+      {/* Mobile Bottom Quick-Nav Bar (Field Ready) */}
+      <nav
+        aria-label="Mobile quick navigation"
+        data-testid="mobile-bottom-nav"
+        className="no-print fixed bottom-0 inset-x-0 z-30 flex items-center justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md px-1 py-1.5 lg:hidden"
+      >
+        {mobileQuickLinks.map(({ href, labelKo, labelEn, Icon }) => {
+          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-medium transition ${
+                active
+                  ? "text-cyan-500 bg-cyan-500/10"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{locale === "ko" ? labelKo : labelEn}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
       <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>

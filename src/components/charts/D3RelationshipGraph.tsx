@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import * as d3 from "d3";
 import { cesDataset } from "@/lib/data";
 
@@ -26,6 +27,7 @@ const ANGLE_COLORS: Record<string, string> = {
 
 export function D3RelationshipGraph() {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const svgEl = svgRef.current;
@@ -98,6 +100,12 @@ export function D3RelationshipGraph() {
 
     for (let i = 0; i < 120; i++) sim.tick();
 
+    // Clamp node coordinates in-place BEFORE drawing edges so every line anchors to node centers
+    for (const n of nodes) {
+      n.x = Math.max(48, Math.min(width - 48, n.x ?? width / 2));
+      n.y = Math.max(28, Math.min(height - 28, n.y ?? height / 2));
+    }
+
     const root = svg.attr("viewBox", `0 0 ${width} ${height}`).append("g");
 
     root
@@ -109,7 +117,7 @@ export function D3RelationshipGraph() {
       .attr("y1", (d) => (d.source as GraphNode).y ?? 0)
       .attr("x2", (d) => (d.target as GraphNode).x ?? 0)
       .attr("y2", (d) => (d.target as GraphNode).y ?? 0)
-      .attr("stroke", "rgba(148, 163, 184, 0.25)")
+      .attr("stroke", "rgba(148, 163, 184, 0.32)")
       .attr("stroke-width", 1.2);
 
     const nodeG = root
@@ -117,10 +125,12 @@ export function D3RelationshipGraph() {
       .data(nodes)
       .enter()
       .append("g")
-      .attr("transform", (d) => {
-        const clampedX = Math.max(44, Math.min(width - 44, d.x ?? width / 2));
-        const clampedY = Math.max(24, Math.min(height - 24, d.y ?? height / 2));
-        return `translate(${clampedX},${clampedY})`;
+      .attr("transform", (d) => `translate(${d.x ?? width / 2},${d.y ?? height / 2})`)
+      .style("cursor", (d) => (d.group === "company" ? "pointer" : "default"))
+      .on("click", (_, d) => {
+        if (d.group === "company") {
+          router.push(`/companies?q=${encodeURIComponent(d.label)}`);
+        }
       });
 
     nodeG
@@ -128,18 +138,24 @@ export function D3RelationshipGraph() {
       .attr("r", (d) => (d.group === "angle" ? 16 : 9))
       .attr("fill", (d) => d.color)
       .attr("fill-opacity", (d) => (d.group === "angle" ? 0.92 : 0.85))
-      .attr("stroke", "#0B1120")
+      .attr("stroke", "var(--bg-surface)")
       .attr("stroke-width", 1.5);
 
     nodeG
       .append("text")
       .attr("dy", (d) => (d.group === "angle" ? -20 : 18))
       .attr("text-anchor", "middle")
-      .attr("fill", (d) => (d.group === "angle" ? "#E2E8F0" : "#94A3B8"))
+      .attr("fill", (d) => (d.group === "angle" ? "var(--text-primary)" : "var(--text-secondary)"))
       .attr("font-size", (d) => (d.group === "angle" ? "10.5px" : "9.5px"))
       .attr("font-weight", (d) => (d.group === "angle" ? "700" : "500"))
       .text((d) => d.label);
-  }, []);
+
+    nodeG
+      .append("title")
+      .text((d) =>
+        d.group === "company" ? `${d.label} (클릭하여 기업 탐색)` : `Enterprise Angle: ${d.label}`
+      );
+  }, [router]);
 
   return (
     <div className="w-full overflow-x-auto">

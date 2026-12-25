@@ -39,7 +39,7 @@ export type SourceDocument = z.infer<typeof SourceDocumentSchema>;
 // 2. SourcePage (structured summary/index only — no full raw redistribution)
 export const SourcePageSchema = ProvenanceSchema.extend({
   documentId: z.string(),
-  unitType: z.enum(["page", "slide"]),
+  unitType: z.enum(["page", "slide", "web"]),
   number: z.number().int().positive(),
   section: z.string(),
   title: z.string(),
@@ -88,6 +88,8 @@ export const EventSchema = ProvenanceSchema.extend({
   companyIds: z.array(z.string()),
   importance: z.number().int().min(1).max(5).nullable(),
   conflictId: z.string().nullable(),
+  livestreamUrl: z.string().nullable().optional(),
+  isCancelled: z.boolean().optional(),
 });
 export type EventItem = z.infer<typeof EventSchema>;
 
