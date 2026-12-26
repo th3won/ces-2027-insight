@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -28,12 +29,14 @@ import {
   YAxis,
 } from "recharts";
 import { cesDataset } from "@/lib/data";
+import { RECHARTS_TOOLTIP_STYLE } from "@/lib/chart-theme";
 import { t } from "@/lib/i18n";
 import { formatEventInTimezone, getCesCountdown } from "@/lib/timezone";
 import { useWorkspaceStore } from "@/store/workspace";
 import { ProvenanceBar, VerificationBadge } from "@/components/ui/VerificationBadge";
 
-export default function ExecutiveDashboardPage() {
+function ExecutiveDashboardInner() {
+  const searchParams = useSearchParams();
   const { locale, timezone, bookmarks } = useWorkspaceStore();
   const [snapshotDate, setSnapshotDate] = useState<"2026-11-09" | "2026-11-10" | "2026-11-15">("2026-11-15");
   const [activeNext8Id, setActiveNext8Id] = useState<string>("pwc-next-1");
@@ -46,6 +49,18 @@ export default function ExecutiveDashboardPage() {
     const id = setInterval(() => setCountdown(getCesCountdown()), 60_000);
     return () => clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    const next8Param = searchParams.get("next8");
+    if (!next8Param) return;
+    const match = (cesDataset.koreaNext8Benchmarks ?? []).find((x) => x.id === next8Param);
+    if (match) {
+      setActiveNext8Id(match.id);
+      requestAnimationFrame(() => {
+        document.getElementById("korea-next-8")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }, [searchParams]);
 
   const ov = cesDataset.eventOverview;
   const activeSnap =
@@ -295,14 +310,7 @@ export default function ExecutiveDashboardPage() {
                     <Cell key={entry.name} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#0B1120",
-                    borderColor: "#1E2C4A",
-                    fontSize: "12px",
-                    color: "#F1F5F9",
-                  }}
-                />
+                <Tooltip {...RECHARTS_TOOLTIP_STYLE} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -353,12 +361,7 @@ export default function ExecutiveDashboardPage() {
                 />
                 <Tooltip
                   formatter={(v: number) => [`${v > 0 ? "+" : ""}${v}%`, "YoY"]}
-                  contentStyle={{
-                    backgroundColor: "#0B1120",
-                    borderColor: "#1E2C4A",
-                    fontSize: "12px",
-                    color: "#F1F5F9",
-                  }}
+                  {...RECHARTS_TOOLTIP_STYLE}
                 />
                 <Bar dataKey="changePercent" radius={[0, 4, 4, 0]}>
                   {kotraSnap.categoryYoYChanges.map((item) => (
@@ -546,7 +549,11 @@ export default function ExecutiveDashboardPage() {
 
       {/* Samil PwC Korea Next 8 — National Future Industry Growth Map (p.9–45) */}
       {koreaNext8.length > 0 && selectedNext8 && (
-        <section className="surface-card rounded-xl p-4 space-y-3" data-testid="pwc-korea-next-8-section">
+        <section
+          id="korea-next-8"
+          className="surface-card scroll-mt-20 rounded-xl p-4 space-y-3"
+          data-testid="pwc-korea-next-8-section"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold flex items-center gap-1.5">
@@ -767,5 +774,13 @@ export default function ExecutiveDashboardPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function ExecutiveDashboardPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-xs text-slate-400">대시보드 로딩 중...</div>}>
+      <ExecutiveDashboardInner />
+    </Suspense>
   );
 }

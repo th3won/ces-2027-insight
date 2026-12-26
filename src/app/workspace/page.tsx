@@ -1,9 +1,32 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Bookmark, Download, FileSpreadsheet, FileText, Plus, Printer, Trash2, Upload } from "lucide-react";
-import { cesDataset, getCompanyById } from "@/lib/data";
+import { cesDataset, getCompanyById, getProductById } from "@/lib/data";
 import { useWorkspaceStore, type PocCandidate } from "@/store/workspace";
+import type { UserBookmark } from "@/types/schema";
+
+function bookmarkHref(b: UserBookmark): string {
+  switch (b.entityType) {
+    case "company": {
+      const c = getCompanyById(b.entityId);
+      return c ? `/companies?q=${encodeURIComponent(c.nameKo)}` : `/companies`;
+    }
+    case "product": {
+      const p = getProductById(b.entityId);
+      return p ? `/awards?q=${encodeURIComponent(p.name)}` : `/awards`;
+    }
+    case "technology":
+      return `/radar?tech=${encodeURIComponent(b.entityId)}`;
+    case "event":
+      return `/timeline`;
+    case "opportunity":
+      return `/opportunities?id=${encodeURIComponent(b.entityId)}`;
+    default:
+      return `/`;
+  }
+}
 
 function triggerDownload(filename: string, content: string, mime: string) {
   const blob = new Blob([content], { type: mime });
@@ -173,15 +196,15 @@ export default function MyIntelligenceWorkspacePage() {
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {bookmarks.map((b) => (
               <div key={b.id} className="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-elevated)] px-3 py-2 text-xs">
-                <div className="min-w-0">
-                  <span className="font-mono text-[10px] uppercase text-cyan-500">{b.entityType}</span>
-                  <div className="truncate font-medium">{b.label}</div>
-                </div>
+                <Link href={bookmarkHref(b)} className="min-w-0 flex-1 hover:text-blue-500">
+                  <span className="font-mono text-[10px] uppercase text-cyan-600 dark:text-cyan-500">{b.entityType}</span>
+                  <div className="truncate font-medium hover:underline">{b.label}</div>
+                </Link>
                 <button
                   type="button"
                   onClick={() => toggleBookmark(b.entityType, b.entityId, b.label)}
                   className="no-print text-slate-400 hover:text-rose-400 shrink-0"
-                  aria-label="Remove bookmark"
+                  aria-label={`${b.label} 북마크 삭제`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -241,7 +264,12 @@ export default function MyIntelligenceWorkspacePage() {
               <div key={n.id} className="rounded-lg bg-[var(--bg-elevated)] p-3 text-xs space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold">{n.title}</span>
-                  <button type="button" onClick={() => deleteNote(n.id)} className="no-print text-slate-400 hover:text-rose-400">
+                  <button
+                    type="button"
+                    onClick={() => deleteNote(n.id)}
+                    aria-label={`${n.title} 메모 삭제`}
+                    className="no-print text-slate-400 hover:text-rose-400"
+                  >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -291,7 +319,12 @@ export default function MyIntelligenceWorkspacePage() {
               <div key={p.id} className="rounded-lg bg-[var(--bg-elevated)] p-3 text-xs space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold">{p.title}</span>
-                  <button type="button" onClick={() => deletePocCandidate(p.id)} className="no-print text-slate-400 hover:text-rose-400">
+                  <button
+                    type="button"
+                    onClick={() => deletePocCandidate(p.id)}
+                    aria-label={`${p.title} PoC 후보 삭제`}
+                    className="no-print text-slate-400 hover:text-rose-400"
+                  >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -303,7 +336,7 @@ export default function MyIntelligenceWorkspacePage() {
                       type="button"
                       onClick={() => updatePocStage(p.id, st)}
                       className={`rounded px-2 py-0.5 text-[10px] font-mono ${
-                        p.stage === st ? "bg-blue-600 text-white" : "bg-[var(--bg-surface)] text-slate-400"
+                        p.stage === st ? "bg-blue-600 text-white" : "bg-[var(--bg-surface)] text-slate-500 dark:text-slate-400"
                       }`}
                     >
                       {st}
@@ -325,7 +358,12 @@ export default function MyIntelligenceWorkspacePage() {
               <div key={rep.id} className="rounded-lg bg-[var(--bg-elevated)] p-3 text-xs space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-bold">{rep.title}</span>
-                  <button type="button" onClick={() => deleteReport(rep.id)} className="no-print text-slate-400 hover:text-rose-400">
+                  <button
+                    type="button"
+                    onClick={() => deleteReport(rep.id)}
+                    aria-label={`${rep.title} 리포트 삭제`}
+                    className="no-print text-slate-400 hover:text-rose-400"
+                  >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>

@@ -32,7 +32,7 @@ export function GlobalSearchModal({
         { type: "event", id: "evt-kn-wmg-kpmg", title: "WMG 기조연설 (1/6 08:30 공식 확정)", subtitle: "Stellantis 불참 확정 · live.ces.tech", href: "/timeline" },
         { type: "company", id: "cmp-aibiz", title: "에이아이비즈 (AIBIZ)", subtitle: "DutchBoy Semi · AI 최고혁신상 · 50423-18", href: "/companies?q=에이아이비즈" },
         { type: "booth", id: "booth-21108", title: "Booth 21108 — LG전자", subtitle: "LVCC Central Hall · LG CLOiD · OLED T6", href: "/expo-navigator?booth=21108" },
-        { type: "technology", id: "tech-agent-security", title: "AI 에이전트 실행 제어 및 서명 전 보안", subtitle: "Technology Radar · Adopt", href: "/radar" },
+        { type: "technology", id: "tech-agent-security", title: "AI 에이전트 실행 제어 및 서명 전 보안", subtitle: "Technology Radar · Adopt", href: "/radar?tech=tech-agent-security" },
       ];
     }
 
@@ -100,7 +100,7 @@ export function GlobalSearchModal({
           id: ev.id,
           title: ev.titleKo,
           subtitle: `${ev.eventType} · ${ev.venueName}`,
-          href: `/timeline`,
+          href: `/timeline?q=${encodeURIComponent(ev.titleKo)}`,
         });
       }
       if (out.length >= 21) break;
@@ -113,7 +113,7 @@ export function GlobalSearchModal({
           id: opp.id,
           title: opp.titleKo,
           subtitle: `Business Opportunity · ${opp.priorityDomain}`,
-          href: `/opportunities`,
+          href: `/opportunities?id=${encodeURIComponent(opp.id)}`,
         });
       }
       if (out.length >= 24) break;
@@ -126,7 +126,7 @@ export function GlobalSearchModal({
           id: n8.id,
           title: `Korea Next 8: ${n8.nameKo}`,
           subtitle: `${n8.tier} · 삼일PwC 미래산업 2027`,
-          href: `/`,
+          href: `/?next8=${encodeURIComponent(n8.id)}#korea-next-8`,
         });
       }
       if (out.length >= 27) break;
@@ -139,7 +139,7 @@ export function GlobalSearchModal({
           id: cf.id,
           title: cf.topicKo,
           subtitle: `[${cf.verificationStatus}] ${cf.category} · 출처 관리`,
-          href: `/sources`,
+          href: `/sources#conflicts`,
         });
       }
       if (out.length >= 30) break;
@@ -154,6 +154,8 @@ export function GlobalSearchModal({
 
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
@@ -170,7 +172,10 @@ export function GlobalSearchModal({
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open, onClose, hits, activeIndex, router]);
 
   if (!open) return null;
@@ -197,7 +202,12 @@ export function GlobalSearchModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-16 sm:pt-24" role="dialog" aria-modal="true">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-16 sm:pt-24"
+      role="dialog"
+      aria-modal="true"
+      aria-label="전역 통합 검색"
+    >
       <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-[2px]" onClick={onClose} />
       <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-[#243456] dark:bg-[#0B1120]">
         <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 dark:border-[#1B2742]">

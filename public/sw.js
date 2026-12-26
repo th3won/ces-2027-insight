@@ -1,10 +1,14 @@
-const CACHE_NAME = "ces2027-insight-v2";
+const CACHE_NAME = "ces2027-insight-v3";
 const APP_SHELL_ROUTES = [
   "/",
-  "/timeline",
-  "/expo-navigator",
+  "/radar",
   "/companies",
   "/awards",
+  "/korea-pavilion",
+  "/enterprise-ai",
+  "/timeline",
+  "/expo-navigator",
+  "/opportunities",
   "/assistant",
   "/workspace",
   "/sources",
@@ -61,9 +65,13 @@ self.addEventListener("fetch", (event) => {
         return response;
       })
       .catch(() =>
-        caches
-          .match(request)
-          .then((cached) => cached || caches.match("/").then((root) => root || Response.error()))
+        caches.match(request).then((cached) => {
+          if (cached) return cached;
+          if (request.mode === "navigate") {
+            return caches.match("/").then((root) => root || Response.error());
+          }
+          return Response.error();
+        })
       )
   );
 });

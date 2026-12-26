@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { X } from "lucide-react";
 
 interface DetailDrawerProps {
@@ -20,19 +20,31 @@ export function DetailDrawer({
   headerActions,
   children,
 }: DetailDrawerProps) {
+  const titleId = useId();
+
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
+    <div
+      className="fixed inset-0 z-50 flex justify-end"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+    >
       <div
         className="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px]"
         onClick={onClose}
@@ -41,7 +53,10 @@ export function DetailDrawer({
       <aside className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-slate-200 bg-white shadow-2xl dark:border-[#1E2C4A] dark:bg-[#0B1120]">
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-[#1B2742]">
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <h2
+              id={titleId}
+              className="truncate text-lg font-semibold text-slate-900 dark:text-slate-100"
+            >
               {title}
             </h2>
             {subtitle && (

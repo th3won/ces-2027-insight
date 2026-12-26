@@ -310,7 +310,7 @@ export default function SourceDataManagementPage() {
       )}
 
       {/* Cross-Source Conflicts Ledger */}
-      <section className="surface-card rounded-xl p-4 space-y-3">
+      <section id="conflicts" className="surface-card scroll-mt-20 rounded-xl p-4 space-y-3">
         <h3 className="text-sm font-semibold flex items-center gap-1.5">
           <AlertTriangle className="h-4 w-4 text-amber-500" />
           출처 간 불일치 및 커버리지 갭 장부 ({cesDataset.dataConflicts.length}건 · 공식 해소 {resolvedConflictsCount}건)
@@ -333,11 +333,11 @@ export default function SourceDataManagementPage() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     {isResolved && (
-                      <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-400">
+                      <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-600 dark:text-cyan-400">
                         공식 해소 완료
                       </span>
                     )}
-                    <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${cf.severity === "High" ? "bg-rose-500/20 text-rose-400" : cf.severity === "Medium" ? "bg-amber-500/20 text-amber-400" : "bg-slate-700 text-slate-300"}`}>
+                    <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${cf.severity === "High" ? "bg-rose-500/20 text-rose-600 dark:text-rose-400" : cf.severity === "Medium" ? "bg-amber-500/20 text-amber-600 dark:text-amber-400" : "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300"}`}>
                       {cf.severity}
                     </span>
                     <VerificationBadge status={cf.verificationStatus} compact />
@@ -345,19 +345,19 @@ export default function SourceDataManagementPage() {
                 </div>
                 <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                   <div className="rounded-lg bg-[var(--bg-surface)] p-2.5 border border-[var(--border-subtle)]">
-                    <div className="font-mono text-[10px] text-blue-400">
+                    <div className="font-mono text-[10px] text-blue-500 dark:text-blue-400">
                       출처 A: {cf.sourceAClaim.locator} ({cf.sourceAClaim.asOf})
                     </div>
                     <p className="mt-1">{cf.sourceAClaim.value}</p>
                   </div>
                   <div className="rounded-lg bg-[var(--bg-surface)] p-2.5 border border-[var(--border-subtle)]">
-                    <div className="font-mono text-[10px] text-cyan-400">
+                    <div className="font-mono text-[10px] text-cyan-600 dark:text-cyan-400">
                       출처 B: {cf.sourceBClaim.locator} ({cf.sourceBClaim.asOf})
                     </div>
                     <p className="mt-1">{cf.sourceBClaim.value}</p>
                   </div>
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-300">
+                <div className="text-[11px] text-slate-600 dark:text-slate-300">
                   <strong>해결·표시 정책:</strong> {cf.resolutionPolicy}
                 </div>
               </div>
@@ -383,6 +383,7 @@ export default function SourceDataManagementPage() {
               <input
                 value={pageSearch}
                 onChange={(e) => setPageSearch(e.target.value)}
+                aria-label="페이지·슬라이드 키워드 검색"
                 placeholder="페이지·슬라이드 키워드 검색..."
                 className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-1.5 pl-8 pr-3 text-xs w-52"
               />
@@ -390,6 +391,7 @@ export default function SourceDataManagementPage() {
             <select
               value={docFilter}
               onChange={(e) => setDocFilter(e.target.value)}
+              aria-label="출처 문서 필터"
               className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs"
             >
               <option value="ALL">문서: 전체 ({cesDataset.sourcePages.length})</option>
@@ -413,19 +415,27 @@ export default function SourceDataManagementPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
-              {filteredPages.map((p) => (
-                <tr key={p.id} className="hover:bg-blue-500/5">
-                  <td className="px-3 py-2 font-mono text-[11px] text-cyan-500 whitespace-nowrap">
-                    {p.sourceLocator}
+              {filteredPages.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-3 py-6 text-center text-slate-400">
+                    검색 조건에 일치하는 페이지·슬라이드가 없습니다.
                   </td>
-                  <td className="px-3 py-2 text-[11px] text-slate-400">{p.section}</td>
-                  <td className="px-3 py-2">
-                    <div className="font-medium">{p.title}</div>
-                    <div className="text-[11px] text-slate-500 line-clamp-1">{p.summary}</div>
-                  </td>
-                  <td className="px-3 py-2 text-right font-mono text-[10px] text-slate-400">{p.sourceAsOf}</td>
                 </tr>
-              ))}
+              ) : (
+                filteredPages.map((p) => (
+                  <tr key={p.id} className="hover:bg-blue-500/5">
+                    <td className="px-3 py-2 font-mono text-[11px] text-cyan-600 dark:text-cyan-500 whitespace-nowrap">
+                      {p.sourceLocator}
+                    </td>
+                    <td className="px-3 py-2 text-[11px] text-slate-400">{p.section}</td>
+                    <td className="px-3 py-2">
+                      <div className="font-medium">{p.title}</div>
+                      <div className="text-[11px] text-slate-500 line-clamp-1">{p.summary}</div>
+                    </td>
+                    <td className="px-3 py-2 text-right font-mono text-[10px] text-slate-400">{p.sourceAsOf}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

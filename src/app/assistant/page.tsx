@@ -126,6 +126,7 @@ export default function AiResearchAssistantPage() {
 
   const invokeAgent = async (role: string) => {
     setRunningRole(role);
+    setError(null);
     try {
       const res = await fetch("/api/agents", {
         method: "POST",
@@ -133,15 +134,19 @@ export default function AiResearchAssistantPage() {
         body: JSON.stringify({ role, params: { query: query || "CTO 보고용 CES 2027 핵심 브리핑" } }),
       });
       const data = await res.json();
-      if (res.ok) {
-        setAgentHistory(data.history ?? []);
-        if (role === "ReportGenerationAgent" && data.data?.report) {
-          setReport(data.data.report);
-        }
-        if (role === "Orchestrator" && data.data?.report?.report) {
-          setReport(data.data.report.report);
-        }
+      if (!res.ok) {
+        setError(data.error ?? `${role} 에이전트 실행에 실패했습니다.`);
+        return;
       }
+      setAgentHistory(data.history ?? []);
+      if (role === "ReportGenerationAgent" && data.data?.report) {
+        setReport(data.data.report);
+      }
+      if (role === "Orchestrator" && data.data?.report?.report) {
+        setReport(data.data.report.report);
+      }
+    } catch {
+      setError(`${role} 에이전트 호출 중 네트워크 오류가 발생했습니다.`);
     } finally {
       setRunningRole(null);
     }
@@ -188,6 +193,7 @@ export default function AiResearchAssistantPage() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="AI 리서치 질문 입력"
             data-testid="rag-query-input"
             placeholder="CES 2027 기술·기업·아키텍처·폐쇄망 솔루션·신사업 질문을 입력하세요..."
             className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-xs focus:border-blue-500 focus:outline-none"
@@ -219,9 +225,9 @@ export default function AiResearchAssistantPage() {
           ))}
         </div>
 
-        {error && <div className="rounded-md bg-rose-500/15 px-3 py-2 text-xs text-rose-400">{error}</div>}
+        {error && <div className="rounded-md bg-rose-500/15 px-3 py-2 text-xs text-rose-600 dark:text-rose-400">{error}</div>}
         {securityNotice && (
-          <div className="flex items-center gap-1.5 rounded-md bg-amber-500/15 px-3 py-2 text-xs text-amber-400">
+          <div className="flex items-center gap-1.5 rounded-md bg-amber-500/15 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
             <ShieldAlert className="h-4 w-4 shrink-0" />
             {securityNotice}
           </div>
@@ -236,7 +242,7 @@ export default function AiResearchAssistantPage() {
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-base font-bold">{report.title}</h3>
                 <VerificationBadge status={report.verificationStatus} compact />
-                <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-cyan-300">
+                <span className="rounded bg-slate-200/80 text-cyan-700 dark:bg-slate-800 dark:text-cyan-300 px-2 py-0.5 font-mono text-[10px]">
                   {report.mode === "llm_enhanced" ? "LLM + Grounded RAG" : "Local Grounded RAG"}
                 </span>
               </div>

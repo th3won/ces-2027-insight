@@ -10989,7 +10989,7 @@
       "similarCompanyIds": [
         "cmp-algocare",
         "cmp-shoealls",
-        "cmp-tombot"
+        "cmp-gasian"
       ],
       "collaborationAngles": [
         "공공 치매안심센터·시니어 헬스 허브 실증"
@@ -13292,7 +13292,8 @@
       ],
       "boothNumbers": [
         "54123a",
-        "11506"
+        "11506",
+        "50243"
       ],
       "website": null,
       "similarCompanyIds": [],
@@ -13592,7 +13593,7 @@
       "industry": "자율주행·전동화 부품",
       "companySize": "Enterprise",
       "isStartup": false,
-      "isAwardWinner": false,
+      "isAwardWinner": true,
       "isBestOfInnovation": false,
       "isKoreaPavilion": false,
       "supportingOrgId": null,
@@ -15643,7 +15644,7 @@
         "venue-foundry"
       ],
       "boothNumbers": [
-        "CES Foundry FR-02"
+        "FR-02"
       ],
       "website": null,
       "similarCompanyIds": [],
@@ -15694,7 +15695,7 @@
         "venue-foundry"
       ],
       "boothNumbers": [
-        "CES Foundry FR-04"
+        "FR-04"
       ],
       "website": null,
       "similarCompanyIds": [],
@@ -15745,7 +15746,7 @@
         "venue-foundry"
       ],
       "boothNumbers": [
-        "CES Foundry Bowtie 3"
+        "Bowtie 3"
       ],
       "website": null,
       "similarCompanyIds": [],

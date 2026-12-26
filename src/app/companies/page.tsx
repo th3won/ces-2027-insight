@@ -1,8 +1,9 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Bookmark, Building2, CheckSquare, GitCompare, Search, Square, X } from "lucide-react";
+import { Bookmark, Building2, CheckSquare, ExternalLink, GitCompare, RotateCcw, Search, Square, X } from "lucide-react";
 import {
   cesDataset,
   getAwardsByCompany,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/data";
 import { DetailDrawer } from "@/components/ui/DetailDrawer";
 import { ProvenanceBar, VerificationBadge } from "@/components/ui/VerificationBadge";
+import { isSafeExternalUrl } from "@/lib/security";
 import { useWorkspaceStore } from "@/store/workspace";
 import type { Company } from "@/types/schema";
 
@@ -29,6 +31,7 @@ function CompanyExplorerInner() {
   const [country, setCountry] = useState("ALL");
   const [industry, setIndustry] = useState("ALL");
   const [pillar, setPillar] = useState(searchParams.get("pillar") ?? "ALL");
+  const [angle, setAngle] = useState(searchParams.get("angle") ?? "ALL");
   const [size, setSize] = useState("ALL");
   const [venue, setVenue] = useState("ALL");
   const [onlyStartup, setOnlyStartup] = useState(false);
@@ -37,6 +40,40 @@ function CompanyExplorerInner() {
   const [selected, setSelected] = useState<Company | null>(null);
   const [showCompare, setShowCompare] = useState(false);
   const [compareWarning, setCompareWarning] = useState<string | null>(null);
+
+  useEffect(() => {
+    const qParam = searchParams.get("q");
+    const pillarParam = searchParams.get("pillar");
+    const angleParam = searchParams.get("angle");
+    if (qParam !== null) setQuery(qParam);
+    if (pillarParam !== null) setPillar(pillarParam);
+    if (angleParam !== null) setAngle(angleParam);
+  }, [searchParams]);
+
+  const hasActiveFilters =
+    query.trim() !== "" ||
+    country !== "ALL" ||
+    industry !== "ALL" ||
+    pillar !== "ALL" ||
+    angle !== "ALL" ||
+    size !== "ALL" ||
+    venue !== "ALL" ||
+    onlyStartup ||
+    onlyAward ||
+    onlyPavilion;
+
+  const resetFilters = () => {
+    setQuery("");
+    setCountry("ALL");
+    setIndustry("ALL");
+    setPillar("ALL");
+    setAngle("ALL");
+    setSize("ALL");
+    setVenue("ALL");
+    setOnlyStartup(false);
+    setOnlyAward(false);
+    setOnlyPavilion(false);
+  };
 
   const countries = useMemo(
     () => ["ALL", ...Array.from(new Set(cesDataset.companies.map((c) => c.country))).sort()],
@@ -54,6 +91,7 @@ function CompanyExplorerInner() {
       if (industry !== "ALL" && c.industry !== industry) return false;
       if (pillar !== "ALL" && !c.ctaPillars.includes(pillar as "Foundation" | "Transformation" | "Exploration"))
         return false;
+      if (angle !== "ALL" && !c.enterpriseAngles.includes(angle)) return false;
       if (size !== "ALL" && c.companySize !== size) return false;
       if (venue !== "ALL" && !c.venueIds.includes(venue)) return false;
       if (onlyStartup && !c.isStartup) return false;
@@ -65,7 +103,7 @@ function CompanyExplorerInner() {
       }
       return true;
     });
-  }, [query, country, industry, pillar, size, venue, onlyStartup, onlyAward, onlyPavilion]);
+  }, [query, country, industry, pillar, angle, size, venue, onlyStartup, onlyAward, onlyPavilion]);
 
   const compareCompanies = useMemo(
     () => compareCompanyIds.map((id) => getCompanyById(id)).filter((c): c is Company => c !== null),
@@ -182,6 +220,30 @@ function CompanyExplorerInner() {
               <input type="checkbox" checked={onlyPavilion} onChange={(e) => setOnlyPavilion(e.target.checked)} />
               <span>통합한국관 참가</span>
             </label>
+            {angle !== "ALL" && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 text-[11px] font-medium text-cyan-600 dark:text-cyan-300">
+                관점: {angle}
+                <button
+                  type="button"
+                  onClick={() => setAngle("ALL")}
+                  aria-label="엔터프라이즈 관점 필터 해제"
+                  className="hover:text-rose-500"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            )}
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                data-testid="company-reset-filters"
+                className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] px-2 py-0.5 text-[11px] text-slate-500 hover:border-blue-500 hover:text-blue-500"
+              >
+                <RotateCcw className="h-3 w-3" />
+                필터 초기화
+              </button>
+            )}
           </div>
           <span className="font-mono text-slate-400">
             검색 결과 {filtered.length} / {cesDataset.companies.length}개사
@@ -211,7 +273,11 @@ function CompanyExplorerInner() {
               >
                 비교 초기화
               </button>
-              <button type="button" onClick={() => setShowCompare(false)}>
+              <button
+                type="button"
+                onClick={() => setShowCompare(false)}
+                aria-label="기업 비교 패널 닫기"
+              >
                 <X className="h-4 w-4 text-slate-400" />
               </button>
             </div>
@@ -284,102 +350,126 @@ function CompanyExplorerInner() {
       )}
 
       {/* Company Cards Grid */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {filtered.map((c) => {
-          const inCompare = compareCompanyIds.includes(c.id);
-          const bookmarked = isBookmarked("company", c.id);
-          return (
-            <div
-              key={c.id}
-              className="surface-card flex flex-col justify-between rounded-xl p-4 transition hover:border-blue-500/50"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSelected(c)}
-                    className="text-left min-w-0 flex-1"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <Building2 className="h-3.5 w-3.5 text-blue-500 shrink-0" />
-                      <h3 className="truncate text-sm font-semibold hover:text-blue-400">
-                        {c.nameKo}
-                      </h3>
+      {filtered.length === 0 ? (
+        <div
+          className="surface-card rounded-xl border-dashed p-10 text-center space-y-3 text-xs text-slate-500"
+          data-testid="company-empty-state"
+        >
+          <p>조건에 일치하는 기업이 없습니다. 검색어나 필터를 완화해 보세요.</p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-500"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            필터 초기화
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((c) => {
+            const inCompare = compareCompanyIds.includes(c.id);
+            const bookmarked = isBookmarked("company", c.id);
+            return (
+              <div
+                key={c.id}
+                className="surface-card flex flex-col justify-between rounded-xl p-4 transition hover:border-blue-500/50"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelected(c)}
+                      className="text-left min-w-0 flex-1"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <Building2 className="h-3.5 w-3.5 text-blue-500 shrink-0" />
+                        <h3 className="truncate text-sm font-semibold hover:text-blue-400">
+                          {c.nameKo}
+                        </h3>
+                      </div>
+                      <p className="truncate text-[11px] text-slate-400">
+                        {c.nameEn} · {c.country} · {c.industry}
+                      </p>
+                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const res = toggleCompareCompany(c.id);
+                          setCompareWarning(res.ok ? null : res.reason ?? null);
+                        }}
+                        title="비교 선택 (최대 3개)"
+                        aria-label={`${c.nameKo} 비교 선택`}
+                        aria-pressed={inCompare}
+                        className={`rounded p-1 ${inCompare ? "text-blue-500 dark:text-blue-400" : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"}`}
+                      >
+                        {inCompare ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleBookmark("company", c.id, `${c.nameKo} (${c.nameEn})`)}
+                        title="관심 기업 저장"
+                        aria-label={`${c.nameKo} 관심 기업 저장`}
+                        aria-pressed={bookmarked}
+                        className="rounded p-1 text-slate-400 hover:text-amber-400"
+                      >
+                        <Bookmark className={`h-4 w-4 ${bookmarked ? "fill-amber-400 text-amber-400" : ""}`} />
+                      </button>
                     </div>
-                    <p className="truncate text-[11px] text-slate-400">
-                      {c.nameEn} · {c.country} · {c.industry}
-                    </p>
-                  </button>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const res = toggleCompareCompany(c.id);
-                        setCompareWarning(res.ok ? null : res.reason ?? null);
-                      }}
-                      title="비교 선택 (최대 3개)"
-                      className={`rounded p-1 ${inCompare ? "text-blue-400" : "text-slate-400 hover:text-slate-200"}`}
-                    >
-                      {inCompare ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleBookmark("company", c.id, `${c.nameKo} (${c.nameEn})`)}
-                      title="관심 기업 저장"
-                      className="rounded p-1 text-slate-400 hover:text-amber-400"
-                    >
-                      <Bookmark className={`h-4 w-4 ${bookmarked ? "fill-amber-400 text-amber-400" : ""}`} />
-                    </button>
+                  </div>
+
+                  <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                    {c.overviewKo}
+                  </p>
+
+                  <div className="mt-2.5 flex flex-wrap gap-1">
+                    {c.isBestOfInnovation && (
+                      <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                        ★ 최고혁신상
+                      </span>
+                    )}
+                    {!c.isBestOfInnovation && c.isAwardWinner && (
+                      <span className="rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+                        혁신상
+                      </span>
+                    )}
+                    {c.isKoreaPavilion && (
+                      <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        통합한국관
+                      </span>
+                    )}
+                    {c.isStartup && (
+                      <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] text-violet-600 dark:text-violet-400">
+                        Startup
+                      </span>
+                    )}
+                    {c.boothNumbers[0] && (
+                      <Link
+                        href={`/expo-navigator?booth=${encodeURIComponent(c.boothNumbers[0])}`}
+                        className="rounded bg-slate-200/80 text-cyan-700 dark:bg-slate-800 dark:text-cyan-300 px-1.5 py-0.5 font-mono text-[10px] hover:underline"
+                      >
+                        Booth {c.boothNumbers[0]}
+                      </Link>
+                    )}
                   </div>
                 </div>
 
-                <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
-                  {c.overviewKo}
-                </p>
-
-                <div className="mt-2.5 flex flex-wrap gap-1">
-                  {c.isBestOfInnovation && (
-                    <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">
-                      ★ 최고혁신상
-                    </span>
-                  )}
-                  {!c.isBestOfInnovation && c.isAwardWinner && (
-                    <span className="rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-blue-400">
-                      혁신상
-                    </span>
-                  )}
-                  {c.isKoreaPavilion && (
-                    <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400">
-                      통합한국관
-                    </span>
-                  )}
-                  {c.isStartup && (
-                    <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] text-violet-400">
-                      Startup
-                    </span>
-                  )}
-                  {c.boothNumbers[0] && (
-                    <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
-                      Booth {c.boothNumbers[0]}
-                    </span>
-                  )}
+                <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5">
+                  <span className="font-mono text-[10px] text-slate-400 truncate">{c.sourceLocator}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelected(c)}
+                    className="text-xs font-medium text-blue-500 hover:underline shrink-0"
+                  >
+                    상세 분석 →
+                  </button>
                 </div>
               </div>
-
-              <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5">
-                <span className="font-mono text-[10px] text-slate-400 truncate">{c.sourceLocator}</span>
-                <button
-                  type="button"
-                  onClick={() => setSelected(c)}
-                  className="text-xs font-medium text-blue-500 hover:underline shrink-0"
-                >
-                  상세 분석 →
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Company Right Detail Drawer */}
       <DetailDrawer
@@ -427,13 +517,25 @@ function CompanyExplorerInner() {
             <div className="grid grid-cols-2 gap-3 rounded-lg bg-[var(--bg-elevated)] p-3">
               <div>
                 <span className="text-[10px] text-slate-400">전시관 및 부스</span>
-                <p className="mt-0.5 font-mono font-semibold text-cyan-500">
+                <p className="mt-0.5 font-mono font-semibold text-cyan-600 dark:text-cyan-400">
                   {selected.boothNumbers.length > 0 ? selected.boothNumbers.join(", ") : "미확인 (원문 미기재)"}
                 </p>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400">공식 홈페이지</span>
-                <p className="mt-0.5 text-slate-400">{selected.website ?? "미확인 (원문 URL 미기재)"}</p>
+                <span className="text-[10px] text-slate-400">공식 출처 / 홈페이지</span>
+                {selected.website && isSafeExternalUrl(selected.website) ? (
+                  <a
+                    href={selected.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-0.5 inline-flex items-center gap-1 text-blue-600 dark:text-cyan-400 hover:underline break-all"
+                  >
+                    <ExternalLink className="h-3 w-3 shrink-0" />
+                    <span className="truncate max-w-[200px]">{selected.website.replace(/^https?:\/\//, "")}</span>
+                  </a>
+                ) : (
+                  <p className="mt-0.5 text-slate-400">미확인 (원문 URL 미기재)</p>
+                )}
               </div>
               <div>
                 <span className="text-[10px] text-slate-400">지원 기관</span>
@@ -453,12 +555,12 @@ function CompanyExplorerInner() {
               <h4 className="text-[11px] font-semibold uppercase text-slate-400 mb-1.5">핵심 기술 및 분류 태그</h4>
               <div className="flex flex-wrap gap-1.5">
                 {selected.coreTechnologies.map((tk) => (
-                  <span key={tk} className="rounded bg-blue-500/10 px-2 py-0.5 text-blue-400 border border-blue-500/20">
+                  <span key={tk} className="rounded bg-blue-500/10 px-2 py-0.5 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                     {tk}
                   </span>
                 ))}
                 {selected.ctaPillars.map((cp) => (
-                  <span key={cp} className="rounded bg-cyan-500/10 px-2 py-0.5 text-cyan-400">
+                  <span key={cp} className="rounded bg-cyan-500/10 px-2 py-0.5 text-cyan-700 dark:text-cyan-400">
                     CTA: {cp}
                   </span>
                 ))}
@@ -472,7 +574,12 @@ function CompanyExplorerInner() {
                   {getProductsByCompany(selected.id).map((p) => (
                     <div key={p.id} className="rounded-lg border border-[var(--border-subtle)] p-2.5">
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold">{p.name}</span>
+                        <Link
+                          href={`/awards?q=${encodeURIComponent(p.name)}`}
+                          className="font-semibold text-blue-600 dark:text-cyan-400 hover:underline"
+                        >
+                          {p.name}
+                        </Link>
                         <VerificationBadge status={p.verificationStatus} compact />
                       </div>
                       <p className="mt-1 text-slate-500 dark:text-slate-400">{p.summaryKo}</p>
@@ -487,13 +594,21 @@ function CompanyExplorerInner() {
 
             {getBoothsByCompany(selected.id).length > 0 && (
               <div>
-                <h4 className="text-[11px] font-semibold uppercase text-slate-400 mb-1">부스 관전 포인트</h4>
-                {getBoothsByCompany(selected.id).map((b) => (
-                  <div key={b.id} className="rounded bg-[var(--bg-elevated)] p-2.5">
-                    <span className="font-mono font-semibold text-cyan-500">{b.venueName} · Booth {b.boothNumber}</span>
-                    <p className="mt-0.5">{b.watchPointKo}</p>
-                  </div>
-                ))}
+                <h4 className="text-[11px] font-semibold uppercase text-slate-400 mb-1.5">부스 관전 포인트</h4>
+                <div className="space-y-2">
+                  {getBoothsByCompany(selected.id).map((b) => (
+                    <Link
+                      key={b.id}
+                      href={`/expo-navigator?booth=${encodeURIComponent(b.boothNumber)}`}
+                      className="block rounded bg-[var(--bg-elevated)] p-2.5 hover:border-cyan-500/50 border border-transparent transition"
+                    >
+                      <span className="font-mono font-semibold text-cyan-600 dark:text-cyan-400">
+                        {b.venueName} · Booth {b.boothNumber} →
+                      </span>
+                      <p className="mt-0.5 text-slate-600 dark:text-slate-300">{b.watchPointKo}</p>
+                    </Link>
+                  ))}
+                </div>
               </div>
             )}
 
