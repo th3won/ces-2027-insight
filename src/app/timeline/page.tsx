@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Bookmark, Calendar, CheckCircle2, Clock, Download, Mic, Radio, Search } from "lucide-react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { AlertTriangle, Bookmark, Calendar, CheckCircle2, Clock, Download, Mic, Radio, RotateCcw, Search } from "lucide-react";
 import { cesDataset } from "@/lib/data";
 import {
   detectScheduleOverlaps,
@@ -24,14 +25,20 @@ function downloadTextFile(filename: string, content: string, mime = "text/calend
   URL.revokeObjectURL(url);
 }
 
-export default function KeynoteEventTimelinePage() {
+function KeynoteEventTimelineInner() {
+  const searchParams = useSearchParams();
   const { locale, timezone, setTimezone, bookmarks, toggleBookmark, isBookmarked } = useWorkspaceStore();
   const [typeFilter, setTypeFilter] = useState("ALL");
   const [dateFilter, setDateFilter] = useState("ALL");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") ?? "");
   const [onlySaved, setOnlySaved] = useState(false);
   const [onlyLivestream, setOnlyLivestream] = useState(false);
   const [hideCancelled, setHideCancelled] = useState(false);
+
+  useEffect(() => {
+    const qParam = searchParams.get("q");
+    if (qParam !== null) setSearchQuery(qParam);
+  }, [searchParams]);
 
   const [countdown, setCountdown] = useState<ReturnType<typeof getCesCountdown> | null>(null);
   useEffect(() => {
@@ -208,28 +215,33 @@ export default function KeynoteEventTimelinePage() {
           {cesDataset.keynotes.map((kn) => {
             const spk = cesDataset.speakers.find((s) => s.id === kn.speakerId);
             const isWithdrawn = kn.id === "kn-stellantis";
+            const isSelectedSpeaker = searchQuery.toLowerCase() === kn.companyName.toLowerCase();
             return (
-              <div
+              <button
                 key={kn.id}
-                className={`rounded-lg border p-3 text-xs space-y-1.5 ${
-                  isWithdrawn
-                    ? "border-rose-500/35 bg-rose-500/5 opacity-85"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                type="button"
+                onClick={() => setSearchQuery(isSelectedSpeaker ? "" : kn.companyName)}
+                className={`rounded-lg border p-3 text-left text-xs space-y-1.5 transition ${
+                  isSelectedSpeaker
+                    ? "border-cyan-500 bg-cyan-500/10 ring-1 ring-cyan-500/50"
+                    : isWithdrawn
+                    ? "border-rose-500/35 bg-rose-500/5 opacity-85 hover:border-rose-500/60"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-cyan-500/40"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className={`font-bold ${isWithdrawn ? "line-through text-rose-400" : ""}`}>
+                  <span className={`font-bold ${isWithdrawn ? "line-through text-rose-500 dark:text-rose-400" : ""}`}>
                     {spk?.nameKo}
                   </span>
                   {isWithdrawn ? (
-                    <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-400">
+                    <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400">
                       불참 확정
                     </span>
                   ) : (
                     <VerificationBadge status={kn.verificationStatus} compact />
                   )}
                 </div>
-                <div className="text-[11px] text-cyan-500 font-medium">
+                <div className="text-[11px] text-cyan-600 dark:text-cyan-400 font-medium">
                   {kn.companyName} · {spk?.titleKo}
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2">{kn.themeKo}</p>
@@ -237,7 +249,7 @@ export default function KeynoteEventTimelinePage() {
                   {kn.kotraSchedule && <div>초기(KOTRA): {kn.kotraSchedule}</div>}
                   {kn.kpmgSchedule && <div>확정/최신: {kn.kpmgSchedule}</div>}
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -253,7 +265,7 @@ export default function KeynoteEventTimelinePage() {
                 type="button"
                 onClick={() => setDateFilter(d)}
                 className={`rounded-md px-2.5 py-1 font-mono text-xs ${
-                  dateFilter === d ? "bg-blue-600 text-white" : "bg-[var(--bg-elevated)] text-slate-400"
+                  dateFilter === d ? "bg-blue-600 text-white" : "bg-[var(--bg-elevated)] text-slate-500 dark:text-slate-400"
                 }`}
               >
                 {d === "ALL" ? `전체 날짜 (${timezone === "Asia/Seoul" ? "KST" : "PST"})` : d}
@@ -267,6 +279,7 @@ export default function KeynoteEventTimelinePage() {
               <input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="세션·연사·기관 검색"
                 data-testid="timeline-search-input"
                 placeholder="세션·연사·기관 검색 (예: Qualcomm, FDA)..."
                 className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-1 pl-8 pr-3 text-xs w-56"
@@ -275,6 +288,7 @@ export default function KeynoteEventTimelinePage() {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
+              aria-label="행사 유형 필터"
               className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1"
             >
               <option value="ALL">유형: 전체</option>
@@ -312,9 +326,24 @@ export default function KeynoteEventTimelinePage() {
         {/* Chronological Event List */}
         <div className="space-y-2.5">
           {filtered.length === 0 && (
-            <p className="py-6 text-center text-xs text-slate-400">
-              조건에 맞는 행사 일정이 없습니다.
-            </p>
+            <div className="rounded-xl border border-dashed border-[var(--border-subtle)] py-8 text-center text-xs text-slate-500 space-y-2">
+              <p>조건에 맞는 행사 일정이 없습니다.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setTypeFilter("ALL");
+                  setDateFilter("ALL");
+                  setSearchQuery("");
+                  setOnlySaved(false);
+                  setOnlyLivestream(false);
+                  setHideCancelled(false);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                필터 초기화
+              </button>
+            </div>
           )}
           {filtered.map(({ ev, fmt }) => {
             const saved = isBookmarked("event", ev.id);
@@ -336,20 +365,20 @@ export default function KeynoteEventTimelinePage() {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-1 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="inline-flex items-center gap-1 font-mono font-bold text-cyan-500">
+                      <span className="inline-flex items-center gap-1 font-mono font-bold text-cyan-600 dark:text-cyan-500">
                         <Clock className="h-3.5 w-3.5" />
                         {fmt.dateLabel} · {fmt.timeRange} {fmt.tzShort}
                       </span>
                       {fmt.dayShiftNote && (
-                        <span className="rounded bg-blue-500/15 px-1.5 py-0.5 font-mono text-[10px] text-blue-400">
+                        <span className="rounded bg-blue-500/15 px-1.5 py-0.5 font-mono text-[10px] text-blue-600 dark:text-blue-400">
                           {fmt.dayShiftNote}
                         </span>
                       )}
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+                      <span className="rounded bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300 px-1.5 py-0.5 text-[10px]">
                         {ev.eventType}
                       </span>
                       {isCancelled && (
-                        <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-400">
+                        <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400">
                           취소·변경 이력
                         </span>
                       )}
@@ -358,14 +387,14 @@ export default function KeynoteEventTimelinePage() {
                           href={ev.livestreamUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded bg-red-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-red-400 hover:bg-red-500/25"
+                          className="inline-flex items-center gap-1 rounded bg-red-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/25"
                         >
                           <Radio className="h-3 w-3" />
                           live.ces.tech
                         </a>
                       )}
                       {hasOverlap && (
-                        <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-400">
+                        <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400">
                           ⚠ 저장 일정 시간 충돌
                         </span>
                       )}
@@ -388,8 +417,8 @@ export default function KeynoteEventTimelinePage() {
                       onClick={() => toggleBookmark("event", ev.id, `${fmt.dateLabel} ${ev.titleKo}`)}
                       className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs ${
                         saved
-                          ? "border-amber-400 bg-amber-500/15 text-amber-400"
-                          : "border-[var(--border-subtle)] text-slate-400 hover:border-blue-400"
+                          ? "border-amber-400 bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                          : "border-[var(--border-subtle)] text-slate-500 dark:text-slate-400 hover:border-blue-400"
                       }`}
                     >
                       <Bookmark className={`h-3.5 w-3.5 ${saved ? "fill-amber-400" : ""}`} />
@@ -399,7 +428,7 @@ export default function KeynoteEventTimelinePage() {
                       type="button"
                       onClick={() => downloadTextFile(`${ev.id}.ics`, generateIcsCalendar([ev]))}
                       title="ICS 캘린더 파일 다운로드"
-                      className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs text-slate-400 hover:border-violet-400 hover:text-violet-400"
+                      className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs text-slate-500 dark:text-slate-400 hover:border-violet-400 hover:text-violet-500"
                     >
                       <Download className="h-3.5 w-3.5" />
                       ICS
@@ -419,5 +448,13 @@ export default function KeynoteEventTimelinePage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function KeynoteEventTimelinePage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-xs text-slate-400">타임라인 로딩 중...</div>}>
+      <KeynoteEventTimelineInner />
+    </Suspense>
   );
 }

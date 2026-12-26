@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Bookmark, Building2, CheckCircle2, Flag, Handshake, Search, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Bookmark, Building2, CheckCircle2, Flag, Handshake, RotateCcw, Search, Sparkles } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { cesDataset } from "@/lib/data";
+import { RECHARTS_TOOLTIP_STYLE } from "@/lib/chart-theme";
 import { ProvenanceBar, VerificationBadge } from "@/components/ui/VerificationBadge";
 import { useWorkspaceStore } from "@/store/workspace";
 
@@ -94,7 +96,7 @@ export default function KoreaPavilionPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#1E2C4A" opacity={0.35} />
                 <XAxis dataKey="zone" tick={{ fontSize: 11, fill: "#94A3B8" }} />
                 <YAxis tick={{ fontSize: 11, fill: "#94A3B8" }} />
-                <Tooltip contentStyle={{ backgroundColor: "#0B1120", borderColor: "#1E2C4A", fontSize: "12px" }} />
+                <Tooltip {...RECHARTS_TOOLTIP_STYLE} />
                 <Legend wrapperStyle={{ fontSize: "11px" }} />
                 <Bar dataKey="fullIntegrationCompanies" name="완전통합 (38기관 184사)" stackId="a" fill="#06B6D4" />
                 <Bar dataKey="partialIntegrationCompanies" name="부분통합 BI (19기관 358사)" stackId="a" fill="#3B82F6" radius={[4, 4, 0, 0]} />
@@ -112,17 +114,28 @@ export default function KoreaPavilionPage() {
                 <input
                   value={orgSearch}
                   onChange={(e) => setOrgSearch(e.target.value)}
+                  aria-label="지원 기관명 검색"
                   placeholder="기관명 검색..."
                   className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-1 pl-7 pr-2 text-xs w-36"
                 />
               </div>
-              <select value={zoneFilter} onChange={(e) => setZoneFilter(e.target.value)} className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs">
+              <select
+                value={zoneFilter}
+                onChange={(e) => setZoneFilter(e.target.value)}
+                aria-label="전시 권역 필터"
+                className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
+              >
                 <option value="ALL">권역: 전체</option>
                 <option value="Eureka Park">Eureka Park</option>
                 <option value="Global Pavilion">Global Pavilion</option>
                 <option value="LVCC">LVCC</option>
               </select>
-              <select value={integrationFilter} onChange={(e) => setIntegrationFilter(e.target.value)} className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs">
+              <select
+                value={integrationFilter}
+                onChange={(e) => setIntegrationFilter(e.target.value)}
+                aria-label="통합 유형 필터"
+                className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
+              >
                 <option value="ALL">유형: 전체</option>
                 <option value="완전통합">완전통합 (38)</option>
                 <option value="부분통합(BI통합)">부분통합 BI (19)</option>
@@ -141,18 +154,26 @@ export default function KoreaPavilionPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)]">
-                {filteredOrgs.map((org) => (
-                  <tr key={org.id} className="hover:bg-blue-500/5">
-                    <td className="px-3 py-1.5 font-medium">{org.nameKo}</td>
-                    <td className="px-3 py-1.5 text-slate-400">{org.zone}</td>
-                    <td className="px-3 py-1.5">
-                      <span className={`rounded px-1.5 py-0.5 text-[10px] ${org.integrationType === "완전통합" ? "bg-cyan-500/15 text-cyan-400" : "bg-blue-500/15 text-blue-400"}`}>
-                        {org.integrationType}
-                      </span>
+                {filteredOrgs.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-3 py-6 text-center text-slate-400">
+                      검색 조건에 일치하는 지원기관이 없습니다.
                     </td>
-                    <td className="px-3 py-1.5 text-right font-mono font-semibold">{org.companyCount}사</td>
                   </tr>
-                ))}
+                ) : (
+                  filteredOrgs.map((org) => (
+                    <tr key={org.id} className="hover:bg-blue-500/5">
+                      <td className="px-3 py-1.5 font-medium">{org.nameKo}</td>
+                      <td className="px-3 py-1.5 text-slate-400">{org.zone}</td>
+                      <td className="px-3 py-1.5">
+                        <span className={`rounded px-1.5 py-0.5 text-[10px] ${org.integrationType === "완전통합" ? "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400" : "bg-blue-500/15 text-blue-600 dark:text-blue-400"}`}>
+                          {org.integrationType}
+                        </span>
+                      </td>
+                      <td className="px-3 py-1.5 text-right font-mono font-semibold">{org.companyCount}사</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -201,58 +222,87 @@ export default function KoreaPavilionPage() {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {filteredCompanies.map((c) => {
-            const saved = isBookmarked("company", c.id);
-            return (
-              <div key={c.id} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-semibold text-sm">{c.nameKo}</span>
-                        {c.isBestOfInnovation && (
-                          <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-400 font-semibold">
-                            ★ 최고혁신상
-                          </span>
-                        )}
-                        {!c.isBestOfInnovation && c.isAwardWinner && (
-                          <span className="rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] text-blue-400">
-                            혁신상
-                          </span>
-                        )}
+        {filteredCompanies.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-8 text-center text-xs text-slate-500 space-y-2">
+            <p>선택한 트랙/조건에 해당하는 기업이 없습니다.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setTrackFilter("ALL");
+                setOnlyAwardCompanies(false);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              필터 초기화
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {filteredCompanies.map((c) => {
+              const saved = isBookmarked("company", c.id);
+              return (
+                <div key={c.id} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <Link
+                            href={`/companies?q=${encodeURIComponent(c.nameKo)}`}
+                            className="font-semibold text-sm hover:text-blue-500 hover:underline"
+                          >
+                            {c.nameKo}
+                          </Link>
+                          {c.isBestOfInnovation && (
+                            <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-600 dark:text-amber-400 font-semibold">
+                              ★ 최고혁신상
+                            </span>
+                          )}
+                          {!c.isBestOfInnovation && c.isAwardWinner && (
+                            <span className="rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] text-blue-600 dark:text-blue-400">
+                              혁신상
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-slate-400 mt-0.5">
+                          {c.supportingOrgName ?? "통합한국관"} · {c.pavilionTrack ?? c.industry}
+                        </div>
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">
-                        {c.supportingOrgName ?? "통합한국관"} · {c.pavilionTrack ?? c.industry}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleBookmark("company", c.id, `${c.nameKo} (${c.boothNumbers[0] ?? "한국관"})`)}
+                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] shrink-0 ${
+                          saved
+                            ? "border-amber-400 bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                            : "border-[var(--border-subtle)] text-slate-400 hover:border-blue-400"
+                        }`}
+                      >
+                        <Bookmark className={`h-3 w-3 ${saved ? "fill-amber-400" : ""}`} />
+                        {saved ? "미팅 추가됨" : "미팅 리스트"}
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => toggleBookmark("company", c.id, `${c.nameKo} (${c.boothNumbers[0] ?? "한국관"})`)}
-                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] shrink-0 ${
-                        saved
-                          ? "border-amber-400 bg-amber-500/15 text-amber-400"
-                          : "border-[var(--border-subtle)] text-slate-400 hover:border-blue-400"
-                      }`}
-                    >
-                      <Bookmark className={`h-3 w-3 ${saved ? "fill-amber-400" : ""}`} />
-                      {saved ? "미팅 추가됨" : "미팅 리스트"}
-                    </button>
+                    <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
+                      {c.overviewKo}
+                    </p>
                   </div>
-                  <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
-                    {c.overviewKo}
-                  </p>
+                  <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 font-mono text-[10px] text-slate-400">
+                    {c.boothNumbers[0] ? (
+                      <Link
+                        href={`/expo-navigator?booth=${encodeURIComponent(c.boothNumbers[0])}`}
+                        className="text-cyan-600 dark:text-cyan-400 hover:underline"
+                      >
+                        Booth {c.boothNumbers[0]}
+                      </Link>
+                    ) : (
+                      <span>부스 미운영/미확인</span>
+                    )}
+                    <span>{c.sourceLocator}</span>
+                  </div>
                 </div>
-                <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 font-mono text-[10px] text-slate-400">
-                  <span className="text-cyan-400">
-                    {c.boothNumbers[0] ? `Booth ${c.boothNumbers[0]}` : "부스 미운영/미확인"}
-                  </span>
-                  <span>{c.sourceLocator}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* KOTRA Pre / On-site / Post Support + CES Success Cases */}

@@ -97,11 +97,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
+      } else if (e.key === "Escape" && mobileMenuOpen) {
+        setMobileMenuOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [mobileMenuOpen]);
 
   const currentNav = NAV_ITEMS.find((item) =>
     item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
@@ -197,7 +199,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="no-print fixed inset-0 z-50 flex lg:hidden">
+        <div
+          className="no-print fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="모바일 메뉴"
+        >
           <div className="fixed inset-0 bg-slate-950/70" onClick={() => setMobileMenuOpen(false)} />
           <div className="relative z-10 flex w-72 flex-col bg-[var(--bg-surface)] border-r border-[var(--border-subtle)]">
             <div className="flex h-14 items-center justify-between border-b border-[var(--border-subtle)] px-4">
@@ -208,7 +215,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close mobile menu"
-                className="rounded p-1 text-slate-400 hover:bg-slate-800"
+                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -303,6 +310,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 )
               }
               title="Toggle IANA Timezone (KST / PST)"
+              aria-label="Toggle timezone"
               className="hidden md:inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2 py-1.5 font-mono text-[11px] text-slate-600 hover:border-cyan-500/50 dark:text-slate-300"
             >
               <Clock className="h-3.5 w-3.5 text-cyan-500" />
@@ -353,7 +361,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-medium transition ${
                 active
                   ? "text-cyan-500 bg-cyan-500/10"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-200"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
               }`}
             >
               <Icon className="h-4 w-4" />

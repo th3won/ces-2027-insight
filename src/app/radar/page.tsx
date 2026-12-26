@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Bookmark, Check, Info, PlusCircle, Radar } from "lucide-react";
 import { cesDataset, getCompanyById, getProductById } from "@/lib/data";
 import { D3TechRadar, type RadarEntry } from "@/components/charts/D3TechRadar";
@@ -30,7 +32,8 @@ const DOMAINS = [
   "Quantum & Frontier Technology",
 ];
 
-export default function TechnologyRadarPage() {
+function TechnologyRadarInner() {
+  const searchParams = useSearchParams();
   const { toggleBookmark, isBookmarked, addPocCandidate } = useWorkspaceStore();
   const [domainFilter, setDomainFilter] = useState("ALL");
   const [ringFilter, setRingFilter] = useState<string>("ALL");
@@ -45,6 +48,16 @@ export default function TechnologyRadarPage() {
       })
       .filter((x): x is RadarEntry => x !== null);
   }, []);
+
+  useEffect(() => {
+    const techParam = searchParams.get("tech");
+    if (!techParam) return;
+    const match = allEntries.find((e) => e.tech.id === techParam);
+    if (match) {
+      setSelected(match);
+      setPocAddedToast(false);
+    }
+  }, [searchParams, allEntries]);
 
   const filtered = useMemo(() => {
     return allEntries.filter((e) => {
@@ -61,7 +74,7 @@ export default function TechnologyRadarPage() {
         <Info className="h-4 w-4 shrink-0 mt-0.5 text-violet-500" />
         <div>
           <span className="font-semibold">자체 분석 모델 명시 (AI Analysis Disclosure): </span>
-          기술 레이더의 도입 단계(Adopt / Trial / Assess / Hold) 및 성숙도·영향도 점수는 KOTRA·삼정KPMG 원문 사실이 아닌
+          기술 레이더의 도입 단계(Adopt / Trial / Assess / Hold) 및 성숙도·영향도 점수는 4대 리포트(KOTRA·삼정KPMG·Deloitte·삼일PwC) 및 공식 ces.tech 원문 사실이 아닌
           CES 2027 INSIGHT 자체 기술 분석 평가입니다. 각 기술의 원문 근거와 관련 기업·제품은 상세 서랍에서 분리 확인할 수 있습니다.
         </div>
       </div>
@@ -135,45 +148,61 @@ export default function TechnologyRadarPage() {
         <div className="surface-card rounded-xl p-4 xl:col-span-5 flex flex-col max-h-[720px]">
           <h3 className="text-sm font-semibold mb-3">기술 블립 목록 ({filtered.length})</h3>
           <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-            {filtered.map((entry, idx) => {
-              const saved = isBookmarked("technology", entry.tech.id);
-              return (
+            {filtered.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-slate-500 space-y-2">
+                <p>선택한 조건에 해당하는 기술이 없습니다.</p>
                 <button
-                  key={entry.tech.id}
                   type="button"
                   onClick={() => {
-                    setSelected(entry);
-                    setPocAddedToast(false);
+                    setDomainFilter("ALL");
+                    setRingFilter("ALL");
                   }}
-                  className={`w-full rounded-lg border p-3 text-left transition ${
-                    selected?.tech.id === entry.tech.id
-                      ? "border-cyan-500 bg-cyan-500/10"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-blue-500/50"
-                  }`}
+                  className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 font-mono text-[10px] font-bold text-white">
-                        {idx + 1}
-                      </span>
-                      <span className="truncate text-xs font-semibold">{entry.tech.nameKo}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
-                        {entry.assessment.ring}
-                      </span>
-                      {saved && <Bookmark className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />}
-                    </div>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
-                    <span>{entry.tech.radarDomain}</span>
-                    <span className="font-mono">
-                      성숙 {entry.assessment.maturityScore} · 영향 {entry.assessment.enterpriseImpactScore}
-                    </span>
-                  </div>
+                  필터 초기화
                 </button>
-              );
-            })}
+              </div>
+            ) : (
+              filtered.map((entry, idx) => {
+                const saved = isBookmarked("technology", entry.tech.id);
+                return (
+                  <button
+                    key={entry.tech.id}
+                    type="button"
+                    onClick={() => {
+                      setSelected(entry);
+                      setPocAddedToast(false);
+                    }}
+                    className={`w-full rounded-lg border p-3 text-left transition ${
+                      selected?.tech.id === entry.tech.id
+                        ? "border-cyan-500 bg-cyan-500/10"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-blue-500/50"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 font-mono text-[10px] font-bold text-white">
+                          {idx + 1}
+                        </span>
+                        <span className="truncate text-xs font-semibold">{entry.tech.nameKo}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="rounded bg-slate-200/80 text-cyan-700 dark:bg-slate-800 dark:text-cyan-300 px-1.5 py-0.5 font-mono text-[10px]">
+                          {entry.assessment.ring}
+                        </span>
+                        {saved && <Bookmark className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />}
+                      </div>
+                    </div>
+                    <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+                      <span>{entry.tech.radarDomain}</span>
+                      <span className="font-mono">
+                        성숙 {entry.assessment.maturityScore} · 영향 {entry.assessment.enterpriseImpactScore}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })
+            )}
           </div>
         </div>
       </div>
@@ -206,19 +235,19 @@ export default function TechnologyRadarPage() {
             <div className="rounded-lg border border-violet-500/30 bg-violet-500/10 p-3 space-y-1.5">
               <div className="flex items-center justify-between">
                 <VerificationBadge status="AI Analysis" />
-                <span className="font-mono font-bold text-cyan-400">
+                <span className="font-mono font-bold text-cyan-500 dark:text-cyan-400">
                   {selected.assessment.ring} — {RING_DESC[selected.assessment.ring]}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-300">
+              <p className="text-[11px] text-slate-600 dark:text-slate-300">
                 {selected.assessment.analysisDisclaimer}
               </p>
               <div className="grid grid-cols-2 gap-2 pt-1 font-mono">
                 <div className="rounded bg-[var(--bg-surface)] p-2">
-                  성숙도 점수: <strong className="text-blue-400">{selected.assessment.maturityScore}/100</strong>
+                  성숙도 점수: <strong className="text-blue-500 dark:text-blue-400">{selected.assessment.maturityScore}/100</strong>
                 </div>
                 <div className="rounded bg-[var(--bg-surface)] p-2">
-                  엔터프라이즈 영향도: <strong className="text-cyan-400">{selected.assessment.enterpriseImpactScore}/100</strong>
+                  엔터프라이즈 영향도: <strong className="text-cyan-600 dark:text-cyan-400">{selected.assessment.enterpriseImpactScore}/100</strong>
                 </div>
               </div>
             </div>
@@ -232,7 +261,7 @@ export default function TechnologyRadarPage() {
               <h4 className="font-semibold text-slate-400 uppercase text-[11px] mb-1.5">핵심 특징</h4>
               <div className="flex flex-wrap gap-1.5">
                 {selected.tech.keyTraits.map((tr) => (
-                  <span key={tr} className="rounded-md bg-blue-500/10 border border-blue-500/25 px-2 py-1 text-blue-400">
+                  <span key={tr} className="rounded-md bg-blue-500/10 border border-blue-500/25 px-2 py-1 text-blue-600 dark:text-blue-400">
                     {tr}
                   </span>
                 ))}
@@ -247,7 +276,13 @@ export default function TechnologyRadarPage() {
                     const c = getCompanyById(cid);
                     return c ? (
                       <li key={cid} className="font-medium">
-                        • {c.nameKo} ({c.country})
+                        •{" "}
+                        <Link
+                          href={`/companies?q=${encodeURIComponent(c.nameKo)}`}
+                          className="text-blue-600 dark:text-cyan-400 hover:underline"
+                        >
+                          {c.nameKo} ({c.country})
+                        </Link>
                       </li>
                     ) : null;
                   })}
@@ -261,7 +296,13 @@ export default function TechnologyRadarPage() {
                       const p = getProductById(pid);
                       return p ? (
                         <li key={pid}>
-                          • <strong>{p.name}</strong> ({p.companyName})
+                          •{" "}
+                          <Link
+                            href={`/awards?q=${encodeURIComponent(p.name)}`}
+                            className="text-blue-600 dark:text-cyan-400 hover:underline"
+                          >
+                            <strong>{p.name}</strong> ({p.companyName})
+                          </Link>
                         </li>
                       ) : null;
                     })}
@@ -316,5 +357,13 @@ export default function TechnologyRadarPage() {
         )}
       </DetailDrawer>
     </div>
+  );
+}
+
+export default function TechnologyRadarPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-xs text-slate-400">기술 레이더 로딩 중...</div>}>
+      <TechnologyRadarInner />
+    </Suspense>
   );
 }

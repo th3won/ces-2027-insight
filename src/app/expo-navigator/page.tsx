@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   Bookmark,
@@ -14,6 +15,7 @@ import {
   Info,
   MapPin,
   Navigation,
+  RotateCcw,
   Search,
 } from "lucide-react";
 import { cesDataset } from "@/lib/data";
@@ -89,6 +91,11 @@ function ExpoNavigatorInner() {
   const [onlyMyBookmarks, setOnlyMyBookmarks] = useState(false);
   const [onlyUnvisited, setOnlyUnvisited] = useState(false);
   const [showHours, setShowHours] = useState(false);
+
+  useEffect(() => {
+    const boothParam = searchParams.get("booth");
+    if (boothParam !== null) setBoothQuery(boothParam);
+  }, [searchParams]);
 
   const bookmarkedCompanyIds = useMemo(
     () => new Set(bookmarks.filter((b) => b.entityType === "company").map((b) => b.entityId)),
@@ -345,83 +352,108 @@ function ExpoNavigatorInner() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {filteredBooths.map((b) => {
-            const visited = visitedBoothIds.includes(b.id);
-            const savedCompany = isBookmarked("company", b.companyId);
-            const memo = boothMemos[b.id] ?? "";
-            return (
-              <div
-                key={b.id}
-                className={`rounded-xl border p-3.5 text-xs space-y-2 transition ${
-                  visited
-                    ? "border-emerald-500/40 bg-emerald-500/5"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 text-cyan-500 shrink-0" />
-                      <span className="font-mono text-sm font-bold text-cyan-500">
-                        #{b.boothNumber}
-                      </span>
-                      <span className="font-bold text-sm truncate">{b.companyName}</span>
+        {filteredBooths.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-10 text-center space-y-3 text-xs text-slate-500">
+            <p>조건에 일치하는 부스가 없습니다. 검색어나 필터를 초기화해 보세요.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedVenueId("ALL");
+                setBoothQuery("");
+                setOnlyMyBookmarks(false);
+                setOnlyUnvisited(false);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-500"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              필터 초기화
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {filteredBooths.map((b) => {
+              const visited = visitedBoothIds.includes(b.id);
+              const savedCompany = isBookmarked("company", b.companyId);
+              const memo = boothMemos[b.id] ?? "";
+              return (
+                <div
+                  key={b.id}
+                  className={`rounded-xl border p-3.5 text-xs space-y-2 transition ${
+                    visited
+                      ? "border-emerald-500/40 bg-emerald-500/5"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 text-cyan-500 shrink-0" />
+                        <span className="font-mono text-sm font-bold text-cyan-600 dark:text-cyan-500">
+                          #{b.boothNumber}
+                        </span>
+                        <Link
+                          href={`/companies?q=${encodeURIComponent(b.companyName)}`}
+                          className="font-bold text-sm truncate hover:text-blue-500 hover:underline"
+                        >
+                          {b.companyName}
+                        </Link>
+                      </div>
+                      <div className="text-[11px] text-slate-400 mt-0.5">
+                        {b.venueName} {b.hallDetail ? `· ${b.hallDetail}` : ""}
+                      </div>
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
-                      {b.venueName} {b.hallDetail ? `· ${b.hallDetail}` : ""}
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => toggleBookmark("company", b.companyId, b.companyName)}
+                        aria-label={`Bookmark ${b.companyName}`}
+                        title="관심 기업 북마크"
+                        className={`rounded-md border p-1 ${
+                          savedCompany
+                            ? "border-amber-400 bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                            : "border-[var(--border-subtle)] text-slate-400 hover:border-amber-400"
+                        }`}
+                      >
+                        <Bookmark className={`h-3.5 w-3.5 ${savedCompany ? "fill-amber-400" : ""}`} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleVisitedBooth(b.id)}
+                        data-testid={`visit-toggle-${b.boothNumber}`}
+                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] ${
+                          visited
+                            ? "border-emerald-500 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                            : "border-[var(--border-subtle)] text-slate-500 dark:text-slate-400 hover:border-emerald-400"
+                        }`}
+                      >
+                        {visited ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
+                        {visited ? "방문 완료" : "방문 체크"}
+                      </button>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => toggleBookmark("company", b.companyId, b.companyName)}
-                      aria-label={`Bookmark ${b.companyName}`}
-                      title="관심 기업 북마크"
-                      className={`rounded-md border p-1 ${
-                        savedCompany
-                          ? "border-amber-400 bg-amber-500/15 text-amber-400"
-                          : "border-[var(--border-subtle)] text-slate-400 hover:border-amber-400"
-                      }`}
-                    >
-                      <Bookmark className={`h-3.5 w-3.5 ${savedCompany ? "fill-amber-400" : ""}`} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleVisitedBooth(b.id)}
-                      data-testid={`visit-toggle-${b.boothNumber}`}
-                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] ${
-                        visited
-                          ? "border-emerald-500 bg-emerald-500/20 text-emerald-400"
-                          : "border-[var(--border-subtle)] text-slate-400 hover:border-emerald-400"
-                      }`}
-                    >
-                      {visited ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
-                      {visited ? "방문 완료" : "방문 체크"}
-                    </button>
+                  <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{b.watchPointKo}</p>
+
+                  <div>
+                    <input
+                      value={memo}
+                      onChange={(e) => setBoothMemo(b.id, e.target.value)}
+                      aria-label={`${b.companyName} (Booth ${b.boothNumber}) 현장 미팅 메모`}
+                      placeholder="현장 미팅 메모 입력 (자동 저장)..."
+                      className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[11px] focus:border-blue-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="font-mono text-[10px] text-slate-400 flex justify-between">
+                    <span>{b.sourceLocator}</span>
+                    {b.supportingOrgName && <span>{b.supportingOrgName}</span>}
                   </div>
                 </div>
-
-                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{b.watchPointKo}</p>
-
-                <div>
-                  <input
-                    value={memo}
-                    onChange={(e) => setBoothMemo(b.id, e.target.value)}
-                    placeholder="현장 미팅 메모 입력 (자동 저장)..."
-                    className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[11px] focus:border-blue-500 focus:outline-none"
-                  />
-                </div>
-
-                <div className="font-mono text-[10px] text-slate-400 flex justify-between">
-                  <span>{b.sourceLocator}</span>
-                  {b.supportingOrgName && <span>{b.supportingOrgName}</span>}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );

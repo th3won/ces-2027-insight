@@ -98,36 +98,36 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           entityType: "company",
           entityId: "cmp-nvidia",
           label: "엔비디아 (NVIDIA)",
-          createdAt: "2026-12-17T00:00:00Z",
+          createdAt: "2026-12-25T00:00:00Z",
           sourceId: "user-workspace",
           sourceLocator: "Workspace Default",
-          sourceAsOf: "2026-12-17",
+          sourceAsOf: "2026-12-25",
           verificationStatus: "Official Verified",
-          updatedAt: "2026-12-17T00:00:00Z",
+          updatedAt: "2026-12-25T00:00:00Z",
         },
         {
           id: "bm-seed-aibiz",
           entityType: "company",
           entityId: "cmp-aibiz",
           label: "에이아이비즈 (AIBIZ)",
-          createdAt: "2026-12-17T00:00:00Z",
+          createdAt: "2026-12-25T00:00:00Z",
           sourceId: "user-workspace",
           sourceLocator: "Workspace Default",
-          sourceAsOf: "2026-12-17",
+          sourceAsOf: "2026-12-25",
           verificationStatus: "Official Verified",
-          updatedAt: "2026-12-17T00:00:00Z",
+          updatedAt: "2026-12-25T00:00:00Z",
         },
         {
           id: "bm-seed-tech",
           entityType: "technology",
           entityId: "tech-agent-security",
           label: "AI 에이전트 실행 제어 및 서명 전 보안",
-          createdAt: "2026-12-17T00:00:00Z",
+          createdAt: "2026-12-25T00:00:00Z",
           sourceId: "user-workspace",
           sourceLocator: "Workspace Default",
-          sourceAsOf: "2026-12-17",
+          sourceAsOf: "2026-12-25",
           verificationStatus: "AI Analysis",
-          updatedAt: "2026-12-17T00:00:00Z",
+          updatedAt: "2026-12-25T00:00:00Z",
         },
       ],
       compareCompanyIds: ["cmp-nvidia", "cmp-aibiz", "cmp-rumien"],
@@ -139,14 +139,14 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           entityId: "ces-2027",
           title: "CES 2027 CTO 핵심 점검 포인트",
           content:
-            "1) 폐쇄망 엣지 AI 진단(에이아이비즈) 및 AI 에이전트 서버 통제(알파카엑스·안암145) PoC 우선 검토\n2) 1월 6일 기조연설(스텔란티스 vs 워너뮤직그룹) 공식 앱 최종 시간 재확인 필요",
+            "1) 폐쇄망 엣지 AI 진단(에이아이비즈) 및 AI 에이전트 서버 통제(알파카엑스·안암145) PoC 우선 검토\n2) 1월 6일 08:30 기조연설: 스텔란티스 불참(12/22) → WMG 단독 확정 반영 완료, Qualcomm CES Foundry(10:40)·Lenovo Sphere(17:00) 동선 점검",
           tags: ["CTO", "AI Infra", "PoC"],
-          createdAt: "2026-12-17T00:00:00Z",
+          createdAt: "2026-12-25T00:00:00Z",
           sourceId: "user-workspace",
           sourceLocator: "Personal Note",
-          sourceAsOf: "2026-12-17",
+          sourceAsOf: "2026-12-25",
           verificationStatus: "AI Analysis",
-          updatedAt: "2026-12-17T00:00:00Z",
+          updatedAt: "2026-12-25T00:00:00Z",
         },
       ],
       pocCandidates: [
@@ -156,7 +156,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           relatedEntityId: "tech-agent-security",
           stage: "Ready for PoC",
           ownerNote: "보안팀·플랫폼팀 합동 4주 Shadow Audit 검토",
-          createdAt: "2026-12-17T00:00:00Z",
+          createdAt: "2026-12-25T00:00:00Z",
         },
       ],
       customOpportunities: [],
@@ -337,6 +337,24 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.bookmarks)) {
             return { ok: false, error: "올바른 CES 2027 INSIGHT 백업 JSON 형식이 아닙니다." };
           }
+          const rawWeights = parsed.opportunityWeights;
+          const weightKeys: Array<keyof OpportunityWeights> = [
+            "marketPotential",
+            "customerValue",
+            "techFeasibility",
+            "monetization",
+            "differentiation",
+          ];
+          const hasValidWeights =
+            rawWeights &&
+            typeof rawWeights === "object" &&
+            weightKeys.every(
+              (k) =>
+                typeof rawWeights[k] === "number" &&
+                Number.isFinite(rawWeights[k]) &&
+                rawWeights[k] >= 0 &&
+                rawWeights[k] <= 100
+            );
           set({
             bookmarks: parsed.bookmarks ?? [],
             compareCompanyIds: Array.isArray(parsed.compareCompanyIds) ? parsed.compareCompanyIds.slice(0, 3) : [],
@@ -344,6 +362,15 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             notes: Array.isArray(parsed.notes) ? parsed.notes : [],
             pocCandidates: Array.isArray(parsed.pocCandidates) ? parsed.pocCandidates : [],
             customOpportunities: Array.isArray(parsed.customOpportunities) ? parsed.customOpportunities : [],
+            opportunityWeights: hasValidWeights
+              ? {
+                  marketPotential: rawWeights.marketPotential,
+                  customerValue: rawWeights.customerValue,
+                  techFeasibility: rawWeights.techFeasibility,
+                  monetization: rawWeights.monetization,
+                  differentiation: rawWeights.differentiation,
+                }
+              : { ...DEFAULT_OPPORTUNITY_WEIGHTS },
             visitedBoothIds: Array.isArray(parsed.visitedBoothIds) ? parsed.visitedBoothIds : [],
             boothMemos: parsed.boothMemos && typeof parsed.boothMemos === "object" ? parsed.boothMemos : {},
             savedReports: Array.isArray(parsed.savedReports) ? parsed.savedReports : [],

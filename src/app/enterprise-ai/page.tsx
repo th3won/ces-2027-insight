@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { AlertTriangle, ArrowRight, CheckCircle2, Cpu, Layers, Server, Shield } from "lucide-react";
 import { cesDataset } from "@/lib/data";
 import { D3RelationshipGraph } from "@/components/charts/D3RelationshipGraph";
@@ -11,31 +12,31 @@ const ARCH_LAYERS = [
     key: "AI Infrastructure",
     titleKo: "1. AI 인프라",
     desc: "AI 데이터센터 CPU/GPU/NPU, HBM·유리 인터포저 패키징, 전력·배터리",
-    color: "border-blue-500/40 bg-blue-500/10 text-blue-400",
+    color: "border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-400",
   },
   {
     key: "Model & Inference",
     titleKo: "2. 모델 및 추론",
     desc: "48 TOPS 온디바이스 AI, 10~20ms 엣지 3D 비전, 하이브리드 AI",
-    color: "border-cyan-500/40 bg-cyan-500/10 text-cyan-400",
+    color: "border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-400",
   },
   {
     key: "Agent Orchestration",
     titleKo: "3. 에이전트 오케스트레이션",
     desc: "Agentic AI, Multi-Agent 워크플로우, 설계·Co-MLOps·SHAP 엔진",
-    color: "border-violet-500/40 bg-violet-500/10 text-violet-400",
+    color: "border-violet-500/40 bg-violet-500/10 text-violet-600 dark:text-violet-400",
   },
   {
     key: "Industry Applications",
     titleKo: "4. 산업 애플리케이션",
     desc: "Smart Manufacturing AX, 반도체 팹 진단, 휴머노이드, 디지털 트윈",
-    color: "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
+    color: "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
   },
   {
     key: "Governance & Ops",
     titleKo: "5. 거버넌스 및 운영",
     desc: "AI Governance, Agent Security(서명 전/서버 통제), FinOps, Cyber Trust Mark",
-    color: "border-rose-500/40 bg-rose-500/10 text-rose-400",
+    color: "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400",
   },
 ] as const;
 
@@ -114,7 +115,7 @@ export default function EnterpriseAiInfraPage() {
             type="button"
             onClick={() => setSelectedLayer("ALL")}
             className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-              selectedLayer === "ALL" ? "bg-blue-600 text-white" : "bg-[var(--bg-elevated)] text-slate-400"
+              selectedLayer === "ALL" ? "bg-blue-600 text-white" : "bg-[var(--bg-elevated)] text-slate-500 dark:text-slate-400"
             }`}
           >
             전체 계층 ({profiledProducts.length})
@@ -138,7 +139,7 @@ export default function EnterpriseAiInfraPage() {
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold">{layer.titleKo}</span>
-                  <span className="rounded bg-slate-900/60 px-1.5 py-0.5 font-mono text-[10px]">
+                  <span className="rounded bg-slate-200/80 text-slate-700 dark:bg-slate-900/60 dark:text-slate-200 px-1.5 py-0.5 font-mono text-[10px]">
                     {count}건
                   </span>
                 </div>
@@ -212,8 +213,22 @@ export default function EnterpriseAiInfraPage() {
                     <VerificationBadge status={activeProduct.verificationStatus} compact />
                   </div>
                   <p className="text-xs text-slate-500 mt-1">{activeProduct.summaryKo}</p>
+                  <div className="mt-2 flex flex-wrap gap-2 text-[11px]">
+                    <Link
+                      href={`/companies?q=${encodeURIComponent(activeProduct.companyName)}`}
+                      className="text-blue-600 dark:text-cyan-400 hover:underline font-medium"
+                    >
+                      기업 상세 보기 →
+                    </Link>
+                    <Link
+                      href={`/awards?q=${encodeURIComponent(activeProduct.name)}`}
+                      className="text-amber-600 dark:text-amber-400 hover:underline font-medium"
+                    >
+                      수상·제품 검색 →
+                    </Link>
+                  </div>
                 </div>
-                <span className="rounded-md bg-cyan-500/15 px-2.5 py-1 font-mono text-xs text-cyan-400">
+                <span className="rounded-md bg-cyan-500/15 px-2.5 py-1 font-mono text-xs text-cyan-700 dark:text-cyan-400">
                   {activeProduct.enterpriseProfile.architectureLayer}
                 </span>
               </div>
@@ -230,13 +245,13 @@ export default function EnterpriseAiInfraPage() {
               {/* AS-IS vs TO-BE */}
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 text-xs">
                 <div className="rounded-lg border border-rose-500/25 bg-rose-500/5 p-3.5">
-                  <div className="font-mono text-[11px] font-bold text-rose-400 mb-1">AS-IS (기존 아키텍처 한계)</div>
+                  <div className="font-mono text-[11px] font-bold text-rose-600 dark:text-rose-400 mb-1">AS-IS (기존 아키텍처 한계)</div>
                   <p className="leading-relaxed text-slate-600 dark:text-slate-300">
                     {activeProduct.enterpriseProfile.asIs}
                   </p>
                 </div>
                 <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/5 p-3.5">
-                  <div className="font-mono text-[11px] font-bold text-emerald-400 mb-1">TO-BE (CES 2027 전환 구조)</div>
+                  <div className="font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mb-1">TO-BE (CES 2027 전환 구조)</div>
                   <p className="leading-relaxed text-slate-600 dark:text-slate-300">
                     {activeProduct.enterpriseProfile.toBe}
                   </p>
@@ -256,14 +271,14 @@ export default function EnterpriseAiInfraPage() {
                   { label: "엔터프라이즈 적용 전략", val: activeProduct.enterpriseProfile.enterpriseStrategy },
                 ].map((item) => (
                   <div key={item.label} className="rounded-lg bg-[var(--bg-elevated)] p-3">
-                    <div className="font-semibold text-blue-500 dark:text-cyan-400 mb-1">{item.label}</div>
+                    <div className="font-semibold text-blue-600 dark:text-cyan-400 mb-1">{item.label}</div>
                     <p className="leading-relaxed text-slate-600 dark:text-slate-300">{item.val}</p>
                   </div>
                 ))}
               </div>
 
               <div className="rounded-lg border border-blue-500/25 bg-blue-500/5 p-3.5 text-xs">
-                <div className="font-semibold text-blue-400 mb-1.5 flex items-center gap-1.5">
+                <div className="font-semibold text-blue-600 dark:text-blue-400 mb-1.5 flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4" /> PoC 검증 체크리스트
                 </div>
                 <ul className="space-y-1 text-slate-600 dark:text-slate-300">
@@ -304,7 +319,7 @@ export default function EnterpriseAiInfraPage() {
             CTA 축 × 엔터프라이즈 관점 기업 밀도 히트맵
           </h3>
           <p className="text-[11px] text-slate-400">
-            정규화 기업 {cesDataset.companies.length}개사의 다대다(M:N) 태그 교차 집계
+            정규화 기업 {cesDataset.companies.length}개사의 다대다(M:N) 태그 교차 집계 (셀 클릭 시 기업 탐색)
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
@@ -323,15 +338,25 @@ export default function EnterpriseAiInfraPage() {
                     {row.counts.map((cnt, idx) => {
                       const intensity =
                         cnt === 0
-                          ? "bg-slate-800/30 text-slate-500"
+                          ? "bg-slate-200/70 text-slate-500 dark:bg-slate-800/40 dark:text-slate-400"
                           : cnt <= 3
-                          ? "bg-blue-500/20 text-blue-300"
+                          ? "bg-blue-500/15 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300"
                           : cnt <= 10
-                          ? "bg-cyan-500/30 text-cyan-200 font-semibold"
-                          : "bg-blue-600/60 text-white font-bold";
+                          ? "bg-cyan-500/25 text-cyan-800 dark:bg-cyan-500/30 dark:text-cyan-200 font-semibold"
+                          : "bg-blue-600/80 text-white font-bold";
                       return (
                         <td key={pillars[idx]} className="p-1.5 text-center">
-                          <div className={`rounded py-2 font-mono ${intensity}`}>{cnt}</div>
+                          {cnt > 0 ? (
+                            <Link
+                              href={`/companies?pillar=${pillars[idx]}&angle=${encodeURIComponent(row.angle)}`}
+                              title={`${row.angle} × ${pillars[idx]} 기업 ${cnt}개사 보기`}
+                              className={`block rounded py-2 font-mono transition hover:ring-2 hover:ring-cyan-400 ${intensity}`}
+                            >
+                              {cnt}
+                            </Link>
+                          ) : (
+                            <div className={`rounded py-2 font-mono ${intensity}`}>{cnt}</div>
+                          )}
                         </td>
                       );
                     })}

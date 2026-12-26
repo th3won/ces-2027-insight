@@ -159,3 +159,75 @@ test("mobile responsive layout (390x844) renders cleanly and captures mobile scr
     }
   }
 });
+
+test("full-audit checks: deep-linking, in-page Cmd+K sync, empty-state reset, Light Mode contrast & headers", async ({
+  page,
+  request,
+}) => {
+  const consoleErrors: string[] = [];
+  const pageErrors: string[] = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") consoleErrors.push(msg.text());
+  });
+  page.on("pageerror", (err) => {
+    pageErrors.push(err.message);
+  });
+
+  // 1. Security & PWA Service Worker HTTP headers
+  const rootRes = await request.get("/");
+  expect(rootRes.headers()["x-robots-tag"]).toContain("noindex");
+  expect(rootRes.headers()["permissions-policy"]).toContain("camera=()");
+  const swRes = await request.get("/sw.js");
+  expect(swRes.status()).toBe(200);
+  expect(swRes.headers()["cache-control"]).toContain("no-cache");
+
+  // 2. Deep-linking across pages
+  await page.goto("/radar?tech=tech-agent-security", { waitUntil: "networkidle" });
+  const radarDialog = page.getByRole("dialog");
+  await expect(radarDialog).toBeVisible();
+  expect(await radarDialog.getAttribute("aria-labelledby")).toBeTruthy();
+  await page.keyboard.press("Escape");
+
+  await page.goto("/companies?pillar=Foundation&angle=AI%20Infrastructure", { waitUntil: "networkidle" });
+  await expect(page.getByText("관점: AI Infrastructure")).toBeVisible();
+
+  await page.goto("/timeline?q=Qualcomm", { waitUntil: "networkidle" });
+  await expect(page.getByTestId("timeline-search-input")).toHaveValue("Qualcomm");
+
+  await page.goto("/opportunities?id=opp-airgap-rag", { waitUntil: "networkidle" });
+  await expect(page.getByText("폐쇄망 온프레미스 Hybrid RAG").first()).toBeVisible();
+
+  // 3. In-page Cmd+K search navigation updates existing /companies view live
+  await page.goto("/companies", { waitUntil: "networkidle" });
+  await page.getByTestId("global-search-trigger").click();
+  const searchDialog = page.getByRole("dialog", { name: "전역 통합 검색" });
+  await expect(searchDialog).toBeVisible();
+  await searchDialog.locator("input").fill("에이아이비즈");
+  await searchDialog.locator("button", { hasText: "에이아이비즈" }).first().click();
+  await expect(page.getByTestId("company-search-input")).toHaveValue("에이아이비즈");
+
+  // 4. Empty state + reset button on /companies
+  await page.getByTestId("company-search-input").fill("zzzz-no-match-9999");
+  await expect(page.getByTestId("company-empty-state")).toBeVisible();
+  await page.getByTestId("company-empty-state").getByRole("button", { name: "필터 초기화" }).click();
+  await expect(page.getByTestId("company-search-input")).toHaveValue("");
+
+  // 5. Light Mode toggle across key pages with 0 console/page errors + screenshot
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  for (const route of ["/", "/awards", "/korea-pavilion", "/enterprise-ai", "/companies", "/radar"]) {
+    await page.goto(route, { waitUntil: "networkidle" });
+    await page.waitForTimeout(250);
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    if (route === "/awards") {
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, "desktop-light-04-awards.png"),
+        fullPage: false,
+      });
+    }
+  }
+
+  expect(consoleErrors, `Console errors: ${consoleErrors.join("; ")}`).toEqual([]);
+  expect(pageErrors, `Page errors: ${pageErrors.join("; ")}`).toEqual([]);
+});

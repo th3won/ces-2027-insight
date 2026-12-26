@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cesDataset } from "@/lib/data";
+import ragChunksJson from "@/data/server/rag-chunks.json";
 import { CesDatasetSchema } from "@/types/schema";
 import {
   detectScheduleOverlaps,
@@ -11,6 +12,7 @@ import { isSafeExternalUrl, sanitizeUserQuery } from "@/lib/security";
 import { executeGroundedRag } from "@/lib/rag";
 import { runAgent } from "@/lib/agents/orchestrator";
 import { runOfficialSyncDiff } from "@/lib/ces-sync";
+import { useWorkspaceStore } from "@/store/workspace";
 
 describe("CES 2027 Normalized Dataset Integrity", () => {
   it("validates 100% against root Zod schema", () => {
@@ -189,5 +191,98 @@ describe("Security, Local Grounded RAG, Sync Diff, and AI Agent Orchestrator", (
     const out = await runAgent("Orchestrator", { query: "CTO 보고용 핵심 브리핑" });
     expect(out.record.status).toBe("succeeded");
     expect(out.record.attempts).toBe(1);
+  });
+
+  it("enforces zero dangling cross-references, booth/award flag sync, and non-trivial RAG chunks", () => {
+    const companyIds = new Set(cesDataset.companies.map((c) => c.id));
+    const productIds = new Set(cesDataset.products.map((p) => p.id));
+    const venueIds = new Set(cesDataset.venues.map((v) => v.id));
+    const speakerIds = new Set(cesDataset.speakers.map((s) => s.id));
+    const eventIds = new Set(cesDataset.events.map((e) => e.id));
+    const conflictIds = new Set(cesDataset.dataConflicts.map((c) => c.id));
+    const orgIds = new Set(cesDataset.supportingOrganizations.map((o) => o.id));
+    const companyById = new Map(cesDataset.companies.map((c) => [c.id, c]));
+
+    for (const c of cesDataset.companies) {
+      for (const sid of c.similarCompanyIds) {
+        expect(companyIds.has(sid), `dangling similarCompanyId ${c.id}->${sid}`).toBe(true);
+        expect(sid).not.toBe(c.id);
+      }
+      for (const vid of c.venueIds) {
+        expect(venueIds.has(vid)).toBe(true);
+      }
+      if (c.supportingOrgId) expect(orgIds.has(c.supportingOrgId)).toBe(true);
+      if (c.website) expect(isSafeExternalUrl(c.website)).toBe(true);
+    }
+
+    for (const b of cesDataset.booths) {
+      const comp = companyById.get(b.companyId);
+      expect(comp).toBeDefined();
+      expect(comp?.boothNumbers).toContain(b.boothNumber);
+    }
+
+    for (const a of cesDataset.awards) {
+      const comp = companyById.get(a.companyId);
+      expect(comp?.isAwardWinner, `award flag mismatch for ${a.companyId}`).toBe(true);
+      if (a.tier === "Best of Innovation") {
+        expect(comp?.isBestOfInnovation).toBe(true);
+      }
+    }
+
+    for (const e of cesDataset.events) {
+      if (e.venueId) expect(venueIds.has(e.venueId)).toBe(true);
+      for (const sid of e.speakerIds) expect(speakerIds.has(sid)).toBe(true);
+      for (const cid of e.companyIds) expect(companyIds.has(cid)).toBe(true);
+      if (e.conflictId) expect(conflictIds.has(e.conflictId)).toBe(true);
+    }
+
+    for (const k of cesDataset.keynotes) {
+      expect(eventIds.has(k.eventId)).toBe(true);
+    }
+
+    for (const t of cesDataset.technologies) {
+      for (const cid of t.companyIds) expect(companyIds.has(cid)).toBe(true);
+      for (const pid of t.productIds) expect(productIds.has(pid)).toBe(true);
+    }
+
+    for (const opp of cesDataset.businessOpportunities) {
+      for (const cid of opp.referenceCompanyIds) expect(companyIds.has(cid)).toBe(true);
+    }
+
+    const chunks = (ragChunksJson as { chunks: Array<{ id: string; searchText: string }> }).chunks;
+    expect(chunks.length).toBeGreaterThanOrEqual(259);
+    expect(new Set(chunks.map((c) => c.id)).size).toBe(chunks.length);
+    for (const ch of chunks) {
+      expect(ch.searchText.trim().length, `short RAG chunk ${ch.id}`).toBeGreaterThanOrEqual(20);
+    }
+  });
+
+  it("preserves custom opportunityWeights across workspace JSON export and import", () => {
+    const customWeights = {
+      marketPotential: 40,
+      customerValue: 20,
+      techFeasibility: 20,
+      monetization: 10,
+      differentiation: 10,
+    };
+    const store = useWorkspaceStore.getState();
+    store.setOpportunityWeights(customWeights);
+    const exported = useWorkspaceStore.getState().exportWorkspaceJson();
+
+    store.resetOpportunityWeights();
+    expect(useWorkspaceStore.getState().opportunityWeights).toEqual(DEFAULT_OPPORTUNITY_WEIGHTS);
+
+    const imported = useWorkspaceStore.getState().importWorkspaceJson(exported);
+    expect(imported.ok).toBe(true);
+    expect(useWorkspaceStore.getState().opportunityWeights).toEqual(customWeights);
+
+    // Invalid weights fall back safely to default
+    const invalidJson = JSON.stringify({
+      bookmarks: [],
+      opportunityWeights: { marketPotential: 999, customerValue: -5 },
+    });
+    const fallbackRes = useWorkspaceStore.getState().importWorkspaceJson(invalidJson);
+    expect(fallbackRes.ok).toBe(true);
+    expect(useWorkspaceStore.getState().opportunityWeights).toEqual(DEFAULT_OPPORTUNITY_WEIGHTS);
   });
 });

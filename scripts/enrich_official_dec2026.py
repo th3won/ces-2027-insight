@@ -986,6 +986,9 @@ def enrich_official_dec2026(dataset: dict[str, Any], rag_chunks: list[dict[str, 
     for ch in new_chunks:
         _upsert_by_id(rag_chunks, ch)
 
+    # 10.5. Idempotent dataset cross-reference repair & short PwC RAG chunk enrichment
+    _repair_dataset_and_rag(dataset, rag_chunks)
+
     # 11. Recalculate extractionStats strictly from live dataset arrays
     stats = dataset["extractionStats"]
     best_count = sum(1 for a in dataset["awards"] if a["tier"] == "Best of Innovation")
@@ -997,6 +1000,106 @@ def enrich_official_dec2026(dataset: dict[str, Any], rag_chunks: list[dict[str, 
     stats["confirmedHonoreeProducts"] = honoree_count
     stats["confirmedBoothMappings"] = len(dataset["booths"])
     stats["conflictsDetected"] = len(dataset["dataConflicts"])
+
+
+def _repair_dataset_and_rag(dataset: dict[str, Any], rag_chunks: list[dict[str, Any]]) -> None:
+    company_ids = {c["id"] for c in dataset["companies"]}
+
+    # 1) Fix dangling similarCompanyIds (cmp-neubreze -> cmp-tombot replaced with cmp-gasian)
+    for c in dataset["companies"]:
+        sims = c.get("similarCompanyIds") or []
+        cleaned: list[str] = []
+        for sid in sims:
+            candidate = sid
+            if c.get("id") == "cmp-neubreze" and sid == "cmp-tombot" and "cmp-gasian" in company_ids:
+                candidate = "cmp-gasian"
+            if candidate in company_ids and candidate != c.get("id") and candidate not in cleaned:
+                cleaned.append(candidate)
+        c["similarCompanyIds"] = cleaned
+
+    # 2) Sync company.boothNumbers with dataset["booths"] (normalize 'CES Foundry ' prefix & append missing)
+    booths_by_company: dict[str, list[str]] = {}
+    for b in dataset["booths"]:
+        cid = b.get("companyId")
+        bnum = b.get("boothNumber")
+        if cid and bnum:
+            booths_by_company.setdefault(cid, [])
+            if bnum not in booths_by_company[cid]:
+                booths_by_company[cid].append(bnum)
+
+    for c in dataset["companies"]:
+        cid = c["id"]
+        canonical_booths = booths_by_company.get(cid, [])
+        canonical_set = set(canonical_booths)
+        normalized: list[str] = []
+        for raw_num in c.get("boothNumbers") or []:
+            stripped = raw_num[len("CES Foundry "):].strip() if raw_num.startswith("CES Foundry ") else raw_num
+            val = stripped if stripped in canonical_set else raw_num
+            if val not in normalized:
+                normalized.append(val)
+        for bnum in canonical_booths:
+            if bnum not in normalized:
+                normalized.append(bnum)
+        c["boothNumbers"] = normalized
+
+    # 3) Sync company.isAwardWinner / isBestOfInnovation with dataset["awards"] (note: Award uses 'tier')
+    award_company_ids = {a["companyId"] for a in dataset["awards"] if a.get("companyId")}
+    best_company_ids = {
+        a["companyId"]
+        for a in dataset["awards"]
+        if a.get("companyId") and a.get("tier") == "Best of Innovation"
+    }
+    for c in dataset["companies"]:
+        if c["id"] in award_company_ids:
+            c["isAwardWinner"] = True
+        if c["id"] in best_company_ids:
+            c["isBestOfInnovation"] = True
+
+    # 4) Enrich 5 short PwC chapter-divider RAG chunks from koreaNext8Benchmarks
+    pwc_chunk_map = {
+        "rag-pwc-015": "pwc-next-2",
+        "rag-pwc-028": "pwc-next-5",
+        "rag-pwc-032": "pwc-next-6",
+        "rag-pwc-036": "pwc-next-7",
+        "rag-pwc-040": "pwc-next-8",
+    }
+    next8_by_id = {n["id"]: n for n in dataset.get("koreaNext8Benchmarks", [])}
+    for ch in rag_chunks:
+        target_id = pwc_chunk_map.get(ch.get("id", ""))
+        if not target_id:
+            continue
+        bench = next8_by_id.get(target_id)
+        if not bench:
+            continue
+        metrics_text = ", ".join(bench.get("keyMetrics") or [])
+        kr_cos = ", ".join(bench.get("representativeKoreaCompanies") or [])
+        gl_cos = ", ".join(bench.get("representativeGlobalCompanies") or [])
+        summary = (
+            f"{bench['nameKo']} ({bench['nameEn']}) · {bench['tier']}: "
+            f"{bench['koreaPositionSummary']} "
+            f"기술격차·벤치마크: {bench['techGapSummary']}"
+        )
+        merged_keywords: list[str] = []
+        for kw in [
+            *(ch.get("keywords") or []),
+            bench["nameKo"],
+            bench["nameEn"],
+            "Korea Next 8",
+            "삼일PwC",
+            bench["ctaPillar"],
+            *(bench.get("representativeKoreaCompanies") or []),
+            *(bench.get("representativeGlobalCompanies") or []),
+        ]:
+            if kw and kw not in merged_keywords:
+                merged_keywords.append(kw)
+        ch["summary"] = summary
+        ch["keywords"] = merged_keywords
+        ch["searchText"] = (
+            f"Korea Next 8 {bench['nameKo']} {bench['nameEn']} {bench['tier']} "
+            f"{bench['koreaPositionSummary']} {bench['techGapSummary']} "
+            f"핵심지표: {metrics_text} 한국대표: {kr_cos} 글로벌대표: {gl_cos}"
+        )
+
 
 
 def main() -> None:
